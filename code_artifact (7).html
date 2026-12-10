@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>熱力学第一法則 ピストンシミュレーター（高校物理基礎）</title>
+  <style>
+    /* =========================================================
+       明るく爽やかで親しみやすいライトテーマデザイン
+       ========================================================= */
+    :root {
+      --bg-page-top: #f4faff;
+      --bg-page-bottom: #f2fbf8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f7fbff;
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border: #dbeafe;
+      --border-strong: #bfdbfe;
+
+      --heat-in: #ef4444;
+      --heat-in-bg: #fff5f5;
+      --heat-in-border: #fecaca;
+
+      --heat-out: #0ea5e9;
+      --heat-out-bg: #f0f9ff;
+      --heat-out-border: #bae6fd;
+
+      --comp: #10b981;
+      --comp-bg: #f0fdf9;
+      --comp-border: #a7f3d0;
+
+      --exp: #f59e0b;
+      --exp-bg: #fffbeb;
+      --exp-border: #fde68a;
+
+      --energy: #8b5cf6;
+      --energy-bg: #f5f3ff;
+      --energy-border: #ddd6fe;
+
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;
+      background: linear-gradient(160deg, var(--bg-page-top) 0%, #f8fcff 52%, var(--bg-page-bottom) 100%);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge-subject {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1.5px solid #bae6fd;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+    }
+
+    /* 式表記切替スイッチ */
+    .formula-switch-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    .formula-main-display {
+      font-size: 20px;
+      font-weight: 900;
+      padding: 0 6px;
+      color: #1e40af;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #e0f2fe;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.14);
+    }
+
+    /* メイン2カラムレイアウト（左：広めのピストン表示 / 右：コントロール＆計算欄） */
+    .main-grid {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 20px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(370px, 1fr);
+      gap: 18px;
+      flex: 1;
+    }
+
+    @media (max-width: 1080px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(148, 163, 184, 0.12);
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    /* 左カラム構成 */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .canvas-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .canvas-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .status-pill {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .status-pill.lock-on {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      color: #5b21b6;
+    }
+
+    .status-pill.adiabatic-wall {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #b45309;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border-strong);
+      background: linear-gradient(180deg, #f8fcff 0%, #f1f8ff 100%);
+    }
+
+    @media (max-width: 640px) {
+      .canvas-frame {
+        height: 360px;
+      }
+    }
+
+    #piston-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .canvas-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      padding: 2px 4px;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .legend-dot-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(71, 85, 105, 0.35);
+      display: inline-block;
+    }
+
+    /* 状態バー（温度 T・内部エネルギー U・体積 V） */
+    .meters-card {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .meters-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .state-box {
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .state-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .state-value-big {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .state-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .bar-fill-u {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 52%, #fb7185 100%);
+      transition: width 0.08s linear;
+    }
+
+    .bar-fill-t {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 55%, #f87171 100%);
+      transition: width 0.08s linear;
+    }
+
+    .bar-fill-v {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #34d399 0%, #60a5fa 100%);
+      transition: width 0.08s linear;
+    }
+
+    /* 右カラム構成 */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* リアルタイム代入式＆符号バッジ */
+    .equation-box {
+      background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
+      border: 2px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .equation-caption {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0369a1;
+      margin-bottom: 4px;
+    }
+
+    .equation-live {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .sign-badges-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sign-badge {
+      border-radius: 11px;
+      padding: 10px 8px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      text-align: center;
+    }
+
+    .sign-badge-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .sign-badge-num {
+      font-size: 18px;
+      font-weight: 900;
+      margin: 2px 0;
+    }
+
+    .sign-badge-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .tag-pos {
+      background: #ffe4e6;
+      color: #be123c;
+    }
+
+    .tag-neg {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .tag-zero {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .tag-work-in {
+      background: #d1fae5;
+      color: #047857;
+    }
+
+    .tag-work-out {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    /* 4種類の変化プリセット */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 480px) {
+      .preset-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .preset-btn {
+      text-align: left;
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: #60a5fa;
+      background: #f0f9ff;
+    }
+
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    .preset-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .preset-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .preset-cond {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .preset-desc {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      line-height: 1.35;
+    }
+
+    .preset-sub-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .small-action-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .small-action-btn:hover {
+      background: #f0f9ff;
+    }
+
+    .small-action-btn.accent {
+      background: #fef9c3;
+      border-color: #fde047;
+      color: #854d0e;
+    }
+
+    /* 基本操作ボタン（吸熱↑ / 放熱↓ / 圧縮← / 膨張→ / 停止・再開 / リセット） */
+    .op-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .op-btn {
+      font-family: inherit;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-weight: 900;
+      user-select: none;
+      touch-action: manipulation;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .op-btn:active {
+      transform: scale(0.98);
+    }
+
+    .op-btn.is-active {
+      box-shadow: 0 0 0 3.5px rgba(59, 130, 246, 0.28);
+      transform: scale(0.98);
+    }
+
+    .op-main {
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .op-sub {
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .btn-heat-in {
+      background: var(--heat-in-bg);
+      border: 2px solid var(--heat-in-border);
+      color: #be123c;
+    }
+    .btn-heat-in.is-active {
+      background: #ffe4e6;
+      border-color: #fb7185;
+    }
+
+    .btn-heat-out {
+      background: var(--heat-out-bg);
+      border: 2px solid var(--heat-out-border);
+      color: #0369a1;
+    }
+    .btn-heat-out.is-active {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+    }
+
+    .btn-compress {
+      background: var(--comp-bg);
+      border: 2px solid var(--comp-border);
+      color: #047857;
+    }
+    .btn-compress.is-active {
+      background: #d1fae5;
+      border-color: #34d399;
+    }
+
+    .btn-expand {
+      background: var(--exp-bg);
+      border: 2px solid var(--exp-border);
+      color: #b45309;
+    }
+    .btn-expand.is-active {
+      background: #fef3c7;
+      border-color: #fbbf24;
+    }
+
+    .sys-row {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-pause {
+      background: #3b82f6;
+      border: 2px solid #3b82f6;
+      color: #ffffff;
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-pause:hover {
+      background: var(--primary);
+    }
+
+    .btn-pause.paused {
+      background: #10b981;
+      border-color: #10b981;
+    }
+
+    .btn-reset {
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: #e2e8f0;
+    }
+
+    .op-hint {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    /* 解説＆符号ルール */
+    .note-box-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0369a1;
+      margin: 0 0 6px;
+    }
+
+    .note-box-body {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    .sign-guide-list {
+      margin: 10px 0 0;
+      padding: 10px 12px 10px 26px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .sign-guide-list li {
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ヘッダー：タイトルと ΔU = Q + W / ΔU = Q - W' 切替 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="title-group">
+        <span class="badge-subject">高校物理基礎 • 熱力学第一法則</span>
+        <h1 class="app-title">ピストン気体の状態変化シミュレーター</h1>
+      </div>
+
+      <div class="formula-switch-wrap">
+        <div id="header-formula" class="formula-main-display tabular-nums">ΔU = Q + W</div>
+        <div class="seg-group" role="group" aria-label="式の表記切替">
+          <button id="btn-conv-w" type="button" class="seg-btn active">
+            される仕事 W（ΔU = Q + W）
+          </button>
+          <button id="btn-conv-w-out" type="button" class="seg-btn">
+            する仕事 W′（ΔU = Q − W′）
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- 左カラム：ピストンCanvas＋状態メーター（T / U / V） -->
+    <section class="left-col">
+      <div class="card canvas-card">
+        <div class="canvas-top-bar">
+          <div class="status-pill-group">
+            <span id="active-mode-pill" class="status-pill">モード：手動操作（待機中）</span>
+            <span id="lock-pill" class="status-pill lock-on" style="display: none;">🔒 ピストン固定（定積）</span>
+            <span id="adiabatic-pill" class="status-pill adiabatic-wall" style="display: none;">🧱 断熱壁（Q = 0）</span>
+          </div>
+          <span id="running-pill" class="status-pill">▶ 進行中</span>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="piston-canvas"></canvas>
+        </div>
+
+        <div class="canvas-legend">
+          <div class="legend-items">
+            <span class="legend-dot-item">
+              <span class="dot" style="background: #0284c7;"></span> 低温（分子が遅い）
+            </span>
+            <span class="legend-dot-item">
+              <span class="dot" style="background: #eab308;"></span> 中温
+            </span>
+            <span class="legend-dot-item">
+              <span class="dot" style="background: #dc2626;"></span> 高温（分子が速い）
+            </span>
+          </div>
+          <span>※ 分子の速さと色＝温度 T・内部エネルギー U</span>
+        </div>
+      </div>
+
+      <!-- 温度 T・内部エネルギー U・体積 V の見やすい状態バー -->
+      <div class="card meters-card tabular-nums">
+        <div class="state-box">
+          <div class="state-label">
+            <span>温度 T（目安）</span>
+            <span id="temp-level-label">標準</span>
+          </div>
+          <div id="temp-val" class="state-value-big">300 K</div>
+          <div class="bar-track">
+            <div id="temp-bar" class="bar-fill-t"></div>
+          </div>
+          <div id="temp-sub" class="state-sub">分子の平均運動エネルギー：基準</div>
+        </div>
+
+        <div class="state-box">
+          <div class="state-label">
+            <span>内部エネルギー U</span>
+            <span id="du-accum-label">ΔU累計：±0.0 J</span>
+          </div>
+          <div id="u-val" class="state-value-big" style="color: var(--energy);">100.0 J</div>
+          <div class="bar-track">
+            <div id="u-bar" class="bar-fill-u"></div>
+          </div>
+          <div id="du-rate-sub" class="state-sub">変化レート ΔU̇：+0.0 J/s</div>
+        </div>
+
+        <div class="state-box">
+          <div class="state-label">
+            <span>体積 V</span>
+            <span id="pressure-label">圧力目安：1.00 atm</span>
+          </div>
+          <div id="v-val" class="state-value-big" style="color: #0f766e;">1.00 L</div>
+          <div class="bar-track">
+            <div id="v-bar" class="bar-fill-v"></div>
+          </div>
+          <div id="v-sub" class="state-sub">ピストン位置：中央付近</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右カラム：リアルタイム代入式＆符号バッジ / 4変化プリセット / 基本操作 / 解説 -->
+    <aside class="right-col">
+      <!-- リアルタイム代入式と符号バッジ -->
+      <div class="card tabular-nums">
+        <div class="card-title-row">
+          <h2 class="card-title">熱力学第一法則 リアルタイム代入</h2>
+          <span id="conv-badge" class="status-pill">W：された仕事基準</span>
+        </div>
+
+        <div class="equation-box">
+          <div id="equation-caption" class="equation-caption">ΔU = Q + W のトータル変化量 [J]（W &gt; 0：された仕事／W &lt; 0：した仕事）</div>
+          <div id="equation-live" class="equation-live">(+0.0) = (+0.0) + (+0.0)</div>
+        </div>
+
+        <div class="sign-badges-grid">
+          <div class="sign-badge">
+            <div class="sign-badge-name">内部エネルギー ΔU累計</div>
+            <div id="badge-du-num" class="sign-badge-num">+0.0</div>
+            <span id="badge-du-tag" class="sign-badge-tag tag-zero">変化なし（0）</span>
+          </div>
+
+          <div class="sign-badge">
+            <div class="sign-badge-name">熱 Q累計</div>
+            <div id="badge-q-num" class="sign-badge-num">+0.0</div>
+            <span id="badge-q-tag" class="sign-badge-tag tag-zero">Q = 0</span>
+          </div>
+
+          <div class="sign-badge">
+            <div id="badge-w-name" class="sign-badge-name">された仕事 W累計</div>
+            <div id="badge-w-num" class="sign-badge-num">+0.0</div>
+            <span id="badge-w-tag" class="sign-badge-tag tag-zero">W = 0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4種類の状態変化プリセット（定積・定圧・等温・断熱のみ） -->
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">4つの代表的な状態変化</h2>
+          <button id="btn-free-mode" type="button" class="small-action-btn">手動操作へ戻す</button>
+        </div>
+
+        <div class="preset-grid">
+          <button type="button" class="preset-btn" data-preset="isochoric">
+            <div class="preset-top">
+              <span class="preset-name">① 定積変化</span>
+              <span class="preset-cond">ΔV = 0</span>
+            </div>
+            <div class="preset-desc">ピストン固定＋吸熱↑。仕事0で吸熱がそのままΔUに。</div>
+          </button>
+
+          <button type="button" class="preset-btn" data-preset="isobaric">
+            <div class="preset-top">
+              <span class="preset-name">② 定圧変化</span>
+              <span class="preset-cond">P 一定</span>
+            </div>
+            <div class="preset-desc">吸熱↑＋膨張→（または放熱↓＋圧縮←）で温度・体積変化。</div>
+          </button>
+
+          <button type="button" class="preset-btn" data-preset="isothermal">
+            <div class="preset-top">
+              <span class="preset-name">③ 等温変化</span>
+              <span class="preset-cond">ΔU = 0</span>
+            </div>
+            <div class="preset-desc">温度T一定（ΔU = 0）。吸熱と膨張仕事が釣り合う。</div>
+          </button>
+
+          <button type="button" class="preset-btn" data-preset="adiabatic">
+            <div class="preset-top">
+              <span class="preset-name">④ 断熱変化</span>
+              <span class="preset-cond">Q = 0</span>
+            </div>
+            <div class="preset-desc">熱の出入りなし。膨張で温度低下、圧縮で温度上昇。</div>
+          </button>
+        </div>
+
+        <div id="preset-sub-controls" class="preset-sub-row" style="display: none;">
+          <span id="preset-sub-label" class="status-pill">過程サブ設定</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button id="btn-toggle-dir" type="button" class="small-action-btn accent" style="display: none;">
+              膨張→ / 圧縮← 切替
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 基本操作ボタン -->
+      <div class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">基本操作ボタン</h2>
+          <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">クリック切替 / 長押し</span>
+        </div>
+
+        <div class="op-grid">
+          <button id="btn-heat-in" type="button" class="op-btn btn-heat-in" data-op="heatIn">
+            <span class="op-main">吸熱 ↑</span>
+            <span class="op-sub">加熱（Q &gt; 0）</span>
+          </button>
+
+          <button id="btn-heat-out" type="button" class="op-btn btn-heat-out" data-op="heatOut">
+            <span class="op-main">放熱 ↓</span>
+            <span class="op-sub">冷却（Q &lt; 0）</span>
+          </button>
+
+          <button id="btn-compress" type="button" class="op-btn btn-compress" data-op="compress">
+            <span class="op-main">圧縮 ←</span>
+            <span class="op-sub">ピストン下降・体積減</span>
+          </button>
+
+          <button id="btn-expand" type="button" class="op-btn btn-expand" data-op="expand">
+            <span class="op-main">膨張 →</span>
+            <span class="op-sub">ピストン上昇・体積増</span>
+          </button>
+        </div>
+
+        <div class="sys-row">
+          <button id="btn-pause" type="button" class="btn-pause">❚❚ 停止</button>
+          <button id="btn-reset" type="button" class="btn-reset">↺ リセット</button>
+        </div>
+
+        <div class="op-hint">
+          ※ ボタンをクリックするとON/OFF切替、長押しすると押している間だけ作用します。
+        </div>
+      </div>
+
+      <!-- 解説と符号の約束 -->
+      <div class="card">
+        <h3 id="explain-title" class="note-box-title">手動操作モード（待機中）</h3>
+        <p id="explain-body" class="note-box-body">
+          「吸熱↑」「放熱↓」「圧縮←」「膨張→」を押すか、上の「4つの代表的な状態変化」を選んで観察しましょう。
+        </p>
+
+        <ul id="sign-rules" class="sign-guide-list">
+          <!-- JSで式表記に合わせて更新 -->
+        </ul>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * 高校物理基礎：熱力学第一法則ピストンシミュレーター
+     * 物理的整合性を担保したリアルタイム代入計算モジュール
+     */
+
+    const canvas = document.getElementById('piston-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // DOM参照
+    const headerFormulaEl = document.getElementById('header-formula');
+    const btnConvW = document.getElementById('btn-conv-w');
+    const btnConvWOut = document.getElementById('btn-conv-w-out');
+    const convBadge = document.getElementById('conv-badge');
+    const equationCaption = document.getElementById('equation-caption');
+    const equationLive = document.getElementById('equation-live');
+
+    const badgeDuNum = document.getElementById('badge-du-num');
+    const badgeDuTag = document.getElementById('badge-du-tag');
+    const badgeQNum = document.getElementById('badge-q-num');
+    const badgeQTag = document.getElementById('badge-q-tag');
+    const badgeWName = document.getElementById('badge-w-name');
+    const badgeWNum = document.getElementById('badge-w-num');
+    const badgeWTag = document.getElementById('badge-w-tag');
+
+    const activeModePill = document.getElementById('active-mode-pill');
+    const lockPill = document.getElementById('lock-pill');
+    const adiabaticPill = document.getElementById('adiabatic-pill');
+    const runningPill = document.getElementById('running-pill');
+
+    const tempValEl = document.getElementById('temp-val');
+    const tempBarEl = document.getElementById('temp-bar');
+    const tempLevelLabel = document.getElementById('temp-level-label');
+    const tempSubEl = document.getElementById('temp-sub');
+
+    const uValEl = document.getElementById('u-val');
+    const uBarEl = document.getElementById('u-bar');
+    const duAccumLabel = document.getElementById('du-accum-label');
+    const duRateSubEl = document.getElementById('du-rate-sub');
+
+    const vValEl = document.getElementById('v-val');
+    const vBarEl = document.getElementById('v-bar');
+    const pressureLabel = document.getElementById('pressure-label');
+    const vSubEl = document.getElementById('v-sub');
+
+    const presetSubControls = document.getElementById('preset-sub-controls');
+    const presetSubLabel = document.getElementById('preset-sub-label');
+    const btnToggleDir = document.getElementById('btn-toggle-dir');
+    const btnFreeMode = document.getElementById('btn-free-mode');
+
+    const btnPause = document.getElementById('btn-pause');
+    const btnReset = document.getElementById('btn-reset');
+
+    const explainTitle = document.getElementById('explain-title');
+    const explainBody = document.getElementById('explain-body');
+    const signRulesEl = document.getElementById('sign-rules');
+
+    const opButtons = {
+      heatIn: document.getElementById('btn-heat-in'),
+      heatOut: document.getElementById('btn-heat-out'),
+      compress: document.getElementById('btn-compress'),
+      expand: document.getElementById('btn-expand')
+    };
+
+    const PRESETS = {
+      isochoric: {
+        name: '① 定積変化',
+        subLabel: 'ピストン固定（ΔV = 0）・吸熱↑で加熱（U上限で停止）',
+        canToggleDir: false,
+        title: '① 定積変化（体積一定・仕事 0）',
+        body: 'ピストンが固定されているため体積は変わらず、気体は仕事をしません（W = 0, W′ = 0）。吸熱（Q > 0）した熱がそのまま内部エネルギー増加（ΔU = Q > 0）となり、温度と分子の速さが上昇します。'
+      },
+      isobaric: {
+        name: '② 定圧変化',
+        subLabel: '定圧過程：膨張（吸熱↑＋膨張→） / 圧縮（放熱↓＋圧縮←）',
+        canToggleDir: true,
+        title: '② 定圧変化（圧力一定）',
+        body: '外圧とつり合いを保ちながら変化します。膨張時は吸熱（Q > 0）と膨張（W′ > 0 / W < 0）が同時に起こり、ピストンが移動している間はΔUも増加します。端に達して止まると仕事・熱のレートは0になります。'
+      },
+      isothermal: {
+        name: '③ 等温変化',
+        subLabel: '等温過程：温度・内部エネルギー一定（ΔU = 0）',
+        canToggleDir: true,
+        title: '③ 等温変化（ΔU = 0・温度一定）',
+        body: 'ピストンが移動している間は、温度 T と内部エネルギー U が一定（ΔU = 0.0）に保たれます。膨張して外部にする仕事 W′（W < 0）と等しい熱 Q を吸熱（Q = W′）し、ピストンが端で止まるとすべて0.0になります。'
+      },
+      adiabatic: {
+        name: '④ 断熱変化',
+        subLabel: '断熱壁（Q = 0）：熱の出入りなし',
+        canToggleDir: true,
+        title: '④ 断熱変化（Q = 0・熱の出入りなし）',
+        body: '外部との熱の出入りがない（Q = 0.0）変化です。膨張中は外部へ仕事をして内部エネルギーが減り温度が下がり（ΔU = −W′ < 0）、圧縮中は仕事されて温度が上がります（ΔU = W > 0）。端で止まると仕事も0.0になります。'
+      }
+    };
+
+    // 物理定数（ピストン位置範囲と内部エネルギー範囲）
+    const MIN_POS = 0.16;
+    const MAX_POS = 0.88;
+    const MIN_U = 35.0;
+    const MAX_U = 240.0;
+    const VEL_EPS = 0.002; // 実際に移動しているとみなす速度しきい値 [pos/s]
+    const WORK_GAIN = 95.0; // ピストン移動速度から仕事レート [J/s] への変換係数
+    const HEAT_RATE = 36.0; // 基本吸熱・放熱レート [J/s]
+
+    // シミュレーション状態
+    const state = {
+      convention: 'w_in', // 'w_in': ΔU = Q + W, 'w_out': ΔU = Q - W'
+      running: true,
+      preset: null, // null | 'isochoric' | 'isobaric' | 'isothermal' | 'adiabatic'
+      direction: 'expand', // 'expand' | 'compress'
+      toggled: { heatIn: false, heatOut: false, compress: false, expand: false },
+      pressed: { heatIn: false, heatOut: false, compress: false, expand: false },
+
+      U: 100.0, // 内部エネルギー [J]
+      initialU: 100.0,
+      totalQ: 0.0, // 開始時からの熱の累計 [J]
+      totalWIn: 0.0, // 開始時からの「された仕事」の累計 [J]
+      pistonPos: 0.55, // ピストン位置割合
+      pistonVel: 0.0, // [pos/s]
+
+      qRate: 0.0, // [J/s] (+で吸熱, -で放熱)
+      wInRate: 0.0, // [J/s] (+で気体がされた仕事, -で気体がした仕事)
+      duRate: 0.0, // [J/s] 常に qRate + wInRate と一致させる
+
+      molecules: [],
+      numMolecules: 44
+    };
+
+    /**
+     * 微小な浮動小数点誤差（|v| < 0.05）を 0 に正規化し、-0.0 表示を防ぐ
+     */
+    function normalizeRate(v) {
+      if (!Number.isFinite(v) || Math.abs(v) < 0.05) {
+        return 0;
+      }
+      return Math.round(v * 10) / 10;
+    }
+
+    /**
+     * 符号付き 1 桁小数文字列を返す（0.0 は '+0.0' で統一）
+     */
+    function fmtSigned(v) {
+      const n = normalizeRate(v);
+      const sign = n >= 0 ? '+' : '-';
+      return `${sign}${Math.abs(n).toFixed(1)}`;
+    }
+
+    function initMolecules() {
+      state.molecules = [];
+      for (let i = 0; i < state.numMolecules; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 0.7 + Math.random() * 0.65;
+        state.molecules.push({
+          nx: 0.07 + Math.random() * 0.86,
+          ny: 0.1 + Math.random() * 0.8,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 5.0
+        });
+      }
+    }
+
+    // 実際に有効な基本操作を算出
+    function getActiveOps() {
+      let heatIn = state.toggled.heatIn || state.pressed.heatIn;
+      let heatOut = state.toggled.heatOut || state.pressed.heatOut;
+      let compress = state.toggled.compress || state.pressed.compress;
+      let expand = state.toggled.expand || state.pressed.expand;
+
+      if (state.preset === 'isochoric') {
+        heatIn = true;
+        heatOut = false;
+        compress = false;
+        expand = false;
+      } else if (state.preset === 'isobaric') {
+        if (state.direction === 'expand') {
+          heatIn = true;
+          heatOut = false;
+          expand = true;
+          compress = false;
+        } else {
+          heatOut = true;
+          heatIn = false;
+          compress = true;
+          expand = false;
+        }
+      } else if (state.preset === 'isothermal') {
+        if (state.direction === 'expand') {
+          heatIn = true;
+          heatOut = false;
+          expand = true;
+          compress = false;
+        } else {
+          heatOut = true;
+          heatIn = false;
+          compress = true;
+          expand = false;
+        }
+      } else if (state.preset === 'adiabatic') {
+        heatIn = false;
+        heatOut = false;
+        if (state.direction === 'expand') {
+          expand = true;
+          compress = false;
+        } else {
+          compress = true;
+          expand = false;
+        }
+      }
+
+      if (state.preset === 'isochoric') {
+        compress = false;
+        expand = false;
+      }
+
+      return { heatIn, heatOut, compress, expand };
+    }
+
+    // 式表記（ΔU = Q + W または ΔU = Q - W'）のUI反映
+    function refreshFormulaUI() {
+      if (state.convention === 'w_in') {
+        headerFormulaEl.textContent = 'ΔU = Q + W';
+        btnConvW.classList.add('active');
+        btnConvWOut.classList.remove('active');
+        convBadge.textContent = 'W：された仕事基準';
+        equationCaption.textContent = 'ΔU = Q + W のトータル変化量 [J]（W > 0：された仕事／W < 0：した仕事）';
+        badgeWName.textContent = 'された仕事 W累計';
+
+        signRulesEl.innerHTML = `
+          <li><strong style="color:#dc2626;">Q &gt; 0</strong>：吸熱（加熱） / <strong style="color:#0284c7;">Q &lt; 0</strong>：放熱（冷却）</li>
+          <li><strong style="color:#059669;">W &gt; 0</strong>：気体が<strong>された</strong>仕事（圧縮・体積減）</li>
+          <li><strong style="color:#d97706;">W &lt; 0</strong>：気体が<strong>した</strong>仕事（膨張・体積増）</li>
+          <li><strong style="color:#7c3aed;">ΔU = Q + W</strong>：正なら温度上昇、負なら温度低下</li>
+        `;
+      } else {
+        headerFormulaEl.textContent = 'ΔU = Q − W′';
+        btnConvWOut.classList.add('active');
+        btnConvW.classList.remove('active');
+        convBadge.textContent = 'W′：した仕事基準';
+        equationCaption.textContent = 'ΔU = Q − W′ のトータル変化量 [J]（W′ > 0：した仕事／W′ < 0：された仕事）';
+        badgeWName.textContent = 'した仕事 W′累計';
+
+        signRulesEl.innerHTML = `
+          <li><strong style="color:#dc2626;">Q &gt; 0</strong>：吸熱（加熱） / <strong style="color:#0284c7;">Q &lt; 0</strong>：放熱（冷却）</li>
+          <li><strong style="color:#d97706;">W′ &gt; 0</strong>：気体が<strong>した</strong>仕事（膨張・体積増）</li>
+          <li><strong style="color:#059669;">W′ &lt; 0</strong>：気体が<strong>された</strong>仕事（圧縮・体積減）</li>
+          <li><strong style="color:#7c3aed;">ΔU = Q − W′</strong>：正なら温度上昇、負なら温度低下</li>
+        `;
+      }
+      refreshNumbersUI();
+    }
+
+    // プリセット＆モードUI反映
+    function refreshPresetAndModeUI() {
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-preset') === state.preset);
+      });
+
+      const isIsochoric = state.preset === 'isochoric';
+      const isAdiabatic = state.preset === 'adiabatic';
+      lockPill.style.display = isIsochoric ? 'inline-flex' : 'none';
+      adiabaticPill.style.display = isAdiabatic ? 'inline-flex' : 'none';
+
+      if (state.preset && PRESETS[state.preset]) {
+        const p = PRESETS[state.preset];
+        activeModePill.textContent = `プリセット：${p.name}`;
+        presetSubControls.style.display = 'flex';
+        presetSubLabel.textContent = p.subLabel;
+        btnToggleDir.style.display = p.canToggleDir ? 'inline-flex' : 'none';
+        btnToggleDir.textContent =
+          state.direction === 'expand' ? '現在：膨張→（切替：圧縮←）' : '現在：圧縮←（切替：膨張→）';
+
+        explainTitle.textContent = p.title;
+        explainBody.textContent = p.body;
+      } else {
+        presetSubControls.style.display = 'none';
+        btnToggleDir.style.display = 'none';
+
+        const ops = getActiveOps();
+        const labels = [];
+        if (ops.heatIn) labels.push('吸熱↑');
+        if (ops.heatOut) labels.push('放熱↓');
+        if (ops.compress) labels.push('圧縮←');
+        if (ops.expand) labels.push('膨張→');
+
+        activeModePill.textContent =
+          labels.length > 0 ? `モード：手動操作（${labels.join(' ＋ ')}）` : 'モード：手動操作（待機中）';
+
+        if (ops.heatIn && !ops.heatOut && !ops.compress && !ops.expand) {
+          explainTitle.textContent = '吸熱（Q > 0）による加熱';
+          explainBody.textContent =
+            '外部から熱が流れ込み（Q > 0）、気体分子の平均の速さが増加します。内部エネルギー U が増え、温度 T が上がります。';
+        } else if (ops.heatOut && !ops.heatIn && !ops.compress && !ops.expand) {
+          explainTitle.textContent = '放熱（Q < 0）による冷却';
+          explainBody.textContent =
+            '気体から外部へ熱が逃げていきます（Q < 0）。分子の運動が落ち着き、内部エネルギー U が減って温度 T が下がります。';
+        } else if (ops.compress && !ops.expand && !ops.heatIn && !ops.heatOut) {
+          explainTitle.textContent = '圧縮（気体がされた仕事：W > 0 / W′ < 0）';
+          explainBody.textContent =
+            'ピストンが下がって体積が減ります。気体が外部から仕事される（W > 0）ため、内部エネルギー U が増加して温度が上がります。';
+        } else if (ops.expand && !ops.compress && !ops.heatIn && !ops.heatOut) {
+          explainTitle.textContent = '膨張（気体がする仕事：W′ > 0 / W < 0）';
+          explainBody.textContent =
+            '気体がピストンを押し上げて体積が増えます。気体が外部へ仕事をする（W′ > 0）ため、内部エネルギー U が減少して温度が下がります。';
+        } else if (labels.length > 0) {
+          explainTitle.textContent = `複合操作（${labels.join(' ＋ ')}）`;
+          explainBody.textContent =
+            '複数の操作を同時に適用しています。Q と W（または W′）の符号と大きさから、ΔU が正・負・0 のどれになるか確認しましょう。';
+        } else {
+          explainTitle.textContent = '手動操作モード（待機中）';
+          explainBody.textContent =
+            '「吸熱↑」「放熱↓」「圧縮←」「膨張→」を押すか、上の「4つの代表的な状態変化」を選んで観察しましょう。';
+        }
+      }
+
+      const ops = getActiveOps();
+      opButtons.heatIn.classList.toggle('is-active', ops.heatIn);
+      opButtons.heatOut.classList.toggle('is-active', ops.heatOut);
+      opButtons.compress.classList.toggle('is-active', ops.compress);
+      opButtons.expand.classList.toggle('is-active', ops.expand);
+    }
+
+    // 数値・バー・代入式の更新（常に左辺と右辺が厳密に一致するように正規化）
+    function refreshNumbersUI() {
+      const approxTempK = Math.round(state.U * 3.0);
+      tempValEl.textContent = `${approxTempK} K`;
+      const tempPct = Math.max(5, Math.min(100, ((approxTempK - 105) / (720 - 105)) * 100));
+      tempBarEl.style.width = `${tempPct.toFixed(1)}%`;
+
+      if (approxTempK >= 360) {
+        tempLevelLabel.textContent = '高温';
+        tempSubEl.textContent = '分子の平均運動エネルギー：大（速い）';
+      } else if (approxTempK <= 240) {
+        tempLevelLabel.textContent = '低温';
+        tempSubEl.textContent = '分子の平均運動エネルギー：小（遅い）';
+      } else {
+        tempLevelLabel.textContent = '標準';
+        tempSubEl.textContent = '分子の平均運動エネルギー：基準';
+      }
+
+      uValEl.textContent = `${state.U.toFixed(1)} J`;
+      const uPct = Math.max(5, Math.min(100, ((state.U - MIN_U) / (MAX_U - MIN_U)) * 100));
+      uBarEl.style.width = `${uPct.toFixed(1)}%`;
+
+      const accum = state.U - state.initialU;
+      duAccumLabel.textContent = `ΔU累計：${fmtSigned(accum)} J`;
+      duRateSubEl.textContent = `変化レート ΔU̇：${fmtSigned(state.duRate)} J/s`;
+
+      const volL = 0.2 + state.pistonPos * 1.2;
+      vValEl.textContent = `${volL.toFixed(2)} L`;
+      const vPct = Math.max(5, Math.min(100, ((volL - 0.2) / 1.2) * 100));
+      vBarEl.style.width = `${vPct.toFixed(1)}%`;
+
+      const estAtm = (state.U / 100.0) / Math.max(0.25, volL);
+      pressureLabel.textContent = `圧力目安：${estAtm.toFixed(2)} atm`;
+      vSubEl.textContent =
+        state.pistonPos > 0.65
+          ? '体積：大きめ（膨張側）'
+          : state.pistonPos < 0.38
+            ? '体積：小さめ（圧縮側）'
+            : '体積：基準付近';
+
+      // 開始時からのトータル変化量 [J]（代入式上の左辺・右辺の厳密な整合性を担保）
+      const qTotalVal = normalizeRate(state.totalQ);
+      const wInTotalVal = normalizeRate(state.totalWIn);
+      const wOutTotalVal = normalizeRate(-wInTotalVal);
+      const duTotalVal =
+        state.convention === 'w_in'
+          ? normalizeRate(qTotalVal + wInTotalVal)
+          : normalizeRate(qTotalVal - wOutTotalVal);
+
+      badgeDuNum.textContent = fmtSigned(duTotalVal);
+      if (duTotalVal > 0.05) {
+        badgeDuTag.textContent = '増加（ΔU > 0）';
+        badgeDuTag.className = 'sign-badge-tag tag-pos';
+      } else if (duTotalVal < -0.05) {
+        badgeDuTag.textContent = '減少（ΔU < 0）';
+        badgeDuTag.className = 'sign-badge-tag tag-neg';
+      } else {
+        badgeDuTag.textContent = '変化なし（ΔU = 0）';
+        badgeDuTag.className = 'sign-badge-tag tag-zero';
+      }
+
+      badgeQNum.textContent = fmtSigned(qTotalVal);
+      if (qTotalVal > 0.05) {
+        badgeQTag.textContent = '吸熱累計（Q > 0）';
+        badgeQTag.className = 'sign-badge-tag tag-pos';
+      } else if (qTotalVal < -0.05) {
+        badgeQTag.textContent = '放熱累計（Q < 0）';
+        badgeQTag.className = 'sign-badge-tag tag-neg';
+      } else {
+        badgeQTag.textContent = 'Q累計 = 0';
+        badgeQTag.className = 'sign-badge-tag tag-zero';
+      }
+
+      if (state.convention === 'w_in') {
+        badgeWNum.textContent = fmtSigned(wInTotalVal);
+        if (wInTotalVal > 0.05) {
+          badgeWTag.textContent = 'された仕事累計（W > 0）';
+          badgeWTag.className = 'sign-badge-tag tag-work-in';
+        } else if (wInTotalVal < -0.05) {
+          badgeWTag.textContent = 'した仕事累計（W < 0）';
+          badgeWTag.className = 'sign-badge-tag tag-work-out';
+        } else {
+          badgeWTag.textContent = 'W累計 = 0';
+          badgeWTag.className = 'sign-badge-tag tag-zero';
+        }
+        equationLive.textContent =
+          `(${fmtSigned(duTotalVal)}) = (${fmtSigned(qTotalVal)}) + (${fmtSigned(wInTotalVal)})`;
+      } else {
+        badgeWNum.textContent = fmtSigned(wOutTotalVal);
+        if (wOutTotalVal > 0.05) {
+          badgeWTag.textContent = 'した仕事累計（W′ > 0）';
+          badgeWTag.className = 'sign-badge-tag tag-work-out';
+        } else if (wOutTotalVal < -0.05) {
+          badgeWTag.textContent = 'された仕事累計（W′ < 0）';
+          badgeWTag.className = 'sign-badge-tag tag-work-in';
+        } else {
+          badgeWTag.textContent = 'W′累計 = 0';
+          badgeWTag.className = 'sign-badge-tag tag-zero';
+        }
+        equationLive.textContent =
+          `(${fmtSigned(duTotalVal)}) = (${fmtSigned(qTotalVal)}) − (${fmtSigned(wOutTotalVal)})`;
+      }
+    }
+
+    /**
+     * 物理ステップ更新：
+     * - ピストンが端（MIN_POS / MAX_POS）で止まっているときは実移動速度 actualVel = 0 として仕事 W を 0 にする
+     * - 等温変化では移動中の仕事に合わせて q = -wIn とし、ΔU = 0 を厳密に保つ
+     * - 断熱変化では q = 0 とし、移動中の仕事のみが ΔU となる
+     * - 定積変化ではピストン固定（wIn = 0）とし、U が上限に達したら q = 0, du = 0 とする
+     * - 実際にステップ反映された熱・仕事・内部エネルギー変化量をトータル累計（totalQ, totalWIn, U）に積算する
+     */
+    function stepPhysics(dt) {
+      const h = Math.min(dt, 0.05);
+      if (!state.running || h <= 0) {
+        state.qRate = 0;
+        state.wInRate = 0;
+        state.duRate = 0;
+        return;
+      }
+
+      const ops = getActiveOps();
+      const isIsochoric = state.preset === 'isochoric';
+      const isIsobaric = state.preset === 'isobaric';
+      const isIsothermal = state.preset === 'isothermal';
+      const isAdiabatic = state.preset === 'adiabatic';
+
+      // 目標ピストン速度の決定
+      let targetVel = 0;
+      if (!isIsochoric) {
+        if (ops.compress && !ops.expand) {
+          targetVel = -0.34;
+        } else if (ops.expand && !ops.compress) {
+          targetVel = 0.34;
+        } else if (ops.compress && ops.expand) {
+          targetVel = 0;
+        } else {
+          targetVel = (0.55 - state.pistonPos) * 0.25;
+        }
+      }
+
+      state.pistonVel += (targetVel - state.pistonVel) * Math.min(1, h * 10);
+
+      const prevPos = state.pistonPos;
+      let nextPos = isIsochoric ? prevPos : prevPos + state.pistonVel * h;
+
+      // ピストン端でのクランプと速度ゼロ化
+      if (nextPos <= MIN_POS) {
+        nextPos = MIN_POS;
+        if (state.pistonVel < 0) state.pistonVel = 0;
+      } else if (nextPos >= MAX_POS) {
+        nextPos = MAX_POS;
+        if (state.pistonVel > 0) state.pistonVel = 0;
+      }
+
+      state.pistonPos = nextPos;
+      let actualVel = (state.pistonPos - prevPos) / h;
+      if (Math.abs(actualVel) < VEL_EPS) {
+        actualVel = 0;
+      }
+
+      // 気体がされた仕事レート W_in [J/s]
+      let wIn = actualVel === 0 ? 0 : -actualVel * WORK_GAIN;
+
+      // 熱レート Q [J/s] の決定
+      let q = 0;
+      if (isAdiabatic) {
+        q = 0;
+      } else if (isIsothermal) {
+        q = actualVel === 0 ? 0 : -wIn;
+      } else if (isIsobaric) {
+        if (actualVel > 0) {
+          q = HEAT_RATE;
+        } else if (actualVel < 0) {
+          q = -HEAT_RATE;
+        } else {
+          q = 0;
+        }
+      } else if (isIsochoric) {
+        wIn = 0;
+        if (ops.heatIn && state.U < MAX_U - 0.05) {
+          q = HEAT_RATE;
+        } else {
+          q = 0;
+        }
+      } else {
+        if (ops.heatIn && !ops.heatOut) q += HEAT_RATE;
+        if (ops.heatOut && !ops.heatIn) q -= HEAT_RATE;
+      }
+
+      const prevU = state.U;
+      let appliedQ = q * h;
+      let appliedWIn = wIn * h;
+      let du = q + wIn;
+
+      if (isIsothermal) {
+        du = 0;
+        q = -wIn;
+        appliedQ = -appliedWIn;
+      }
+
+      const nextU = Math.max(MIN_U, Math.min(MAX_U, prevU + du * h));
+      const actualDeltaU = nextU - prevU;
+
+      // U が上下限でクランプされた場合、実際に反映されたエネルギー変化量に合わせて積算値を調整
+      if (!isIsothermal && Math.abs(actualDeltaU - du * h) > 1e-9) {
+        if (isAdiabatic) {
+          appliedWIn = actualDeltaU;
+          appliedQ = 0;
+        } else if (isIsochoric) {
+          appliedQ = actualDeltaU;
+          appliedWIn = 0;
+        } else {
+          const denom = Math.abs(q) + Math.abs(wIn);
+          if (denom > 1e-9) {
+            const ratio = actualDeltaU / (du * h);
+            const clampedRatio = Number.isFinite(ratio) ? Math.max(0, ratio) : 0;
+            appliedQ = q * h * clampedRatio;
+            appliedWIn = wIn * h * clampedRatio;
+          } else {
+            appliedQ = 0;
+            appliedWIn = 0;
+          }
+        }
+      }
+
+      state.U = nextU;
+      state.totalQ += appliedQ;
+      state.totalWIn += appliedWIn;
+
+      // 等温変化時は totalQ + totalWIn = U - initialU（0）となるよう微差を吸収
+      if (isIsothermal) {
+        state.totalQ = (state.U - state.initialU) - state.totalWIn;
+      }
+
+      const effQRate = h > 0 ? appliedQ / h : 0;
+      const effWInRate = h > 0 ? appliedWIn / h : 0;
+      state.qRate = normalizeRate(effQRate);
+      state.wInRate = normalizeRate(effWInRate);
+      state.duRate = isIsothermal ? 0 : normalizeRate(state.qRate + state.wInRate);
+
+      // 分子運動更新
+      const tempRatio = Math.max(0.35, state.U / 100.0);
+      const speedFactor = Math.sqrt(tempRatio) * 1.5;
+
+      for (const m of state.molecules) {
+        m.nx += m.vx * speedFactor * h * 0.56;
+        m.ny += m.vy * speedFactor * h * 0.56;
+
+        if (m.nx < 0.05) {
+          m.nx = 0.05;
+          m.vx = Math.abs(m.vx);
+        } else if (m.nx > 0.95) {
+          m.nx = 0.95;
+          m.vx = -Math.abs(m.vx);
+        }
+
+        if (m.ny > 0.95) {
+          m.ny = 0.95;
+          m.vy = -Math.abs(m.vy);
+        }
+
+        if (m.ny < 0.06) {
+          m.ny = 0.06;
+          m.vy = Math.abs(m.vy);
+          m.vy = Math.max(0.35, Math.min(2.3, m.vy - actualVel * 0.45));
+        }
+      }
+    }
+
+    function getTempColor(U) {
+      const t = Math.max(0, Math.min(1, (U - 40) / 180));
+      let r, g, b;
+      if (t < 0.5) {
+        const k = t / 0.5;
+        r = Math.round(2 + (234 - 2) * k);
+        g = Math.round(132 + (179 - 132) * k);
+        b = Math.round(199 + (8 - 199) * k);
+      } else {
+        const k = (t - 0.5) / 0.5;
+        r = Math.round(234 + (220 - 234) * k);
+        g = Math.round(179 + (38 - 179) * k);
+        b = Math.round(8 + (38 - 8) * k);
+      }
+      return { r, g, b, css: `rgb(${r}, ${g}, ${b})` };
+    }
+
+    function drawArrow(x1, y1, x2, y2, color, lw, head) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Canvas描画
+    function renderCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const cw = Math.max(320, Math.floor(rect.width * dpr));
+      const ch = Math.max(280, Math.floor(rect.height * dpr));
+
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw;
+        canvas.height = ch;
+      }
+
+      ctx.clearRect(0, 0, cw, ch);
+
+      const s = dpr;
+      const cylW = Math.min(cw * 0.44, 320 * s);
+      const cylLeft = cw * 0.34 - cylW / 2;
+      const cylRight = cylLeft + cylW;
+
+      const heaterH = 34 * s;
+      const heaterY = ch - heaterH - 14 * s;
+      const cylBottom = heaterY - 6 * s;
+      const cylTop = 44 * s;
+      const spanH = cylBottom - cylTop - 34 * s;
+
+      const pistonBottomY = cylBottom - (0.14 + state.pistonPos * 0.82) * spanH;
+      const pistonH = 24 * s;
+      const pistonTopY = pistonBottomY - pistonH;
+
+      const tCol = getTempColor(state.U);
+      const ops = getActiveOps();
+      const isLocked = state.preset === 'isochoric';
+      const isAdiabatic = state.preset === 'adiabatic';
+
+      // 1. 気体内部の明るいグラデーション
+      const gasGrad = ctx.createLinearGradient(0, pistonBottomY, 0, cylBottom);
+      gasGrad.addColorStop(0, `rgba(${tCol.r}, ${tCol.g}, ${tCol.b}, 0.20)`);
+      gasGrad.addColorStop(1, `rgba(${tCol.r}, ${tCol.g}, ${tCol.b}, 0.06)`);
+      ctx.fillStyle = gasGrad;
+      ctx.fillRect(cylLeft + 4 * s, pistonBottomY, cylW - 8 * s, Math.max(0, cylBottom - pistonBottomY));
+
+      // 2. 左側の体積目盛り
+      ctx.save();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.fillStyle = '#334155';
+      ctx.lineWidth = 2 * s;
+      ctx.font = `700 ${12 * s}px "Noto Sans JP", sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let i = 1; i <= 4; i++) {
+        const frac = i / 5;
+        const tickY = cylBottom - (0.14 + frac * 0.82) * spanH;
+        ctx.beginPath();
+        ctx.moveTo(cylLeft - 10 * s, tickY);
+        ctx.lineTo(cylLeft, tickY);
+        ctx.stroke();
+        const volMark = (0.2 + frac * 1.2).toFixed(1);
+        ctx.fillText(`${volMark} L`, cylLeft - 14 * s, tickY);
+      }
+      ctx.restore();
+
+      // 3. シリンダー壁面（明るく爽やかなスレートブルー系・断熱時は温かみのあるアンバー）
+      ctx.save();
+      ctx.strokeStyle = isAdiabatic ? '#d97706' : '#475569';
+      ctx.lineWidth = 6 * s;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cylLeft, cylTop);
+      ctx.lineTo(cylLeft, cylBottom);
+      ctx.lineTo(cylRight, cylBottom);
+      ctx.lineTo(cylRight, cylTop);
+      ctx.stroke();
+
+      if (isAdiabatic) {
+        ctx.setLineDash([7 * s, 5 * s]);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2.5 * s;
+        ctx.strokeRect(cylLeft - 6 * s, cylTop, cylW + 12 * s, cylBottom - cylTop + 6 * s);
+      }
+      ctx.restore();
+
+      // 4. 気体分子描画
+      const gasW = cylW - 16 * s;
+      const gasH = Math.max(18 * s, cylBottom - pistonBottomY - 12 * s);
+      const gasX0 = cylLeft + 8 * s;
+      const gasY0 = pistonBottomY + 6 * s;
+
+      for (const m of state.molecules) {
+        const px = gasX0 + m.nx * gasW;
+        const py = gasY0 + m.ny * gasH;
+        ctx.beginPath();
+        ctx.arc(px, py, m.r * s, 0, Math.PI * 2);
+        ctx.fillStyle = tCol.css;
+        ctx.fill();
+        ctx.lineWidth = 1.5 * s;
+        ctx.strokeStyle = '#334155';
+        ctx.stroke();
+      }
+
+      // 5. ピストンヘッド＆ロッド（明るいシルバー〜スカイトーン）
+      const rodW = 18 * s;
+      const rodX = cylLeft + cylW / 2 - rodW / 2;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(rodX, 12 * s, rodW, Math.max(0, pistonTopY - 12 * s));
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2.5 * s;
+      ctx.strokeRect(rodX, 12 * s, rodW, Math.max(0, pistonTopY - 12 * s));
+
+      const pGrad = ctx.createLinearGradient(0, pistonTopY, 0, pistonBottomY);
+      pGrad.addColorStop(0, '#f8fafc');
+      pGrad.addColorStop(0.5, '#e2e8f0');
+      pGrad.addColorStop(1, '#94a3b8');
+      ctx.fillStyle = pGrad;
+      ctx.fillRect(cylLeft + 4 * s, pistonTopY, cylW - 8 * s, pistonH);
+      ctx.strokeStyle = isLocked ? '#7c3aed' : '#334155';
+      ctx.lineWidth = 3 * s;
+      ctx.strokeRect(cylLeft + 4 * s, pistonTopY, cylW - 8 * s, pistonH);
+
+      // 固定ロックピン（定積時）
+      if (isLocked) {
+        const pinY = (pistonTopY + pistonBottomY) / 2;
+        ctx.fillStyle = '#8b5cf6';
+        ctx.beginPath();
+        ctx.arc(cylLeft - 7 * s, pinY, 7 * s, 0, Math.PI * 2);
+        ctx.arc(cylRight + 7 * s, pinY, 7 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 6. 底面ヒーター／クーラー／断熱表示と熱矢印
+      const isHeating = state.qRate > 0.05;
+      const isCooling = state.qRate < -0.05;
+
+      ctx.fillStyle = isHeating ? '#ffe4e6' : isCooling ? '#e0f2fe' : isAdiabatic ? '#fef3c7' : '#f1f5f9';
+      ctx.strokeStyle = isHeating ? '#f43f5e' : isCooling ? '#0ea5e9' : isAdiabatic ? '#f59e0b' : '#94a3b8';
+      ctx.lineWidth = 2.5 * s;
+      ctx.beginPath();
+      ctx.roundRect(cylLeft + 4 * s, heaterY, cylW - 8 * s, heaterH, 8 * s);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `800 ${13 * s}px "Noto Sans JP", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const heatLabel = isHeating
+        ? '吸熱中（Q > 0）'
+        : isCooling
+          ? '放熱中（Q < 0）'
+          : isAdiabatic
+            ? '断熱（Q = 0・熱遮断）'
+            : '熱の出入りなし（Q = 0）';
+      ctx.fillText(heatLabel, cylLeft + cylW / 2, heaterY + heaterH / 2);
+
+      if (isHeating || isCooling) {
+        const arrowCol = isHeating ? '#e11d48' : '#0284c7';
+        for (const offset of [-0.26, 0, 0.26]) {
+          const ax = cylLeft + cylW / 2 + offset * cylW;
+          if (isHeating) {
+            drawArrow(ax, heaterY - 3 * s, ax, cylBottom - 26 * s, arrowCol, 4 * s, 11 * s);
+          } else {
+            drawArrow(ax, cylBottom - 26 * s, ax, heaterY - 3 * s, arrowCol, 4 * s, 11 * s);
+          }
+        }
+      }
+
+      // 7. 右側のピストン上下（圧縮←／膨張→）太矢印と仕事ラベル
+      const arrowX = cylRight + 32 * s;
+      const midY = (pistonTopY + pistonBottomY) / 2;
+
+      if (!isLocked && (ops.compress || state.pistonVel < -0.02)) {
+        drawArrow(arrowX, midY - 28 * s, arrowX, midY + 26 * s, '#10b981', 5 * s, 13 * s);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#047857';
+        ctx.font = `900 ${15 * s}px "Noto Sans JP", sans-serif`;
+        ctx.fillText('圧縮 ←（下降）', arrowX + 14 * s, midY - 12 * s);
+        ctx.font = `800 ${13 * s}px "Noto Sans JP", sans-serif`;
+        ctx.fillText(
+          state.convention === 'w_in' ? 'W > 0（された仕事）' : 'W′ < 0（された仕事）',
+          arrowX + 14 * s,
+          midY + 11 * s
+        );
+      } else if (!isLocked && (ops.expand || state.pistonVel > 0.02)) {
+        drawArrow(arrowX, midY + 26 * s, arrowX, midY - 28 * s, '#f59e0b', 5 * s, 13 * s);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#b45309';
+        ctx.font = `900 ${15 * s}px "Noto Sans JP", sans-serif`;
+        ctx.fillText('膨張 →（上昇）', arrowX + 14 * s, midY - 12 * s);
+        ctx.font = `800 ${13 * s}px "Noto Sans JP", sans-serif`;
+        ctx.fillText(
+          state.convention === 'w_in' ? 'W < 0（した仕事）' : 'W′ > 0（した仕事）',
+          arrowX + 14 * s,
+          midY + 11 * s
+        );
+      } else if (isLocked) {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#6d28d9';
+        ctx.font = `800 ${14 * s}px "Noto Sans JP", sans-serif`;
+        ctx.fillText('🔒 ピストン固定（ΔV = 0）', arrowX + 8 * s, midY);
+      }
+
+      // 8. 画面左上の明瞭な数値サマリー（T / U / V）
+      const approxTempK = Math.round(state.U * 3.0);
+      const volL = (0.2 + state.pistonPos * 1.2).toFixed(2);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1e293b';
+      ctx.font = `900 ${14 * s}px "Noto Sans JP", sans-serif`;
+      ctx.fillText(
+        `T = ${approxTempK} K   |   U = ${state.U.toFixed(1)} J   |   V = ${volL} L`,
+        14 * s,
+        22 * s
+      );
+    }
+
+    // イベント登録：式切替
+    btnConvW.addEventListener('click', () => {
+      state.convention = 'w_in';
+      refreshFormulaUI();
+      renderCanvas();
+    });
+
+    btnConvWOut.addEventListener('click', () => {
+      state.convention = 'w_out';
+      refreshFormulaUI();
+      renderCanvas();
+    });
+
+    // イベント登録：4つの変化プリセット
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.preset = btn.getAttribute('data-preset');
+        state.direction = 'expand';
+        state.toggled = { heatIn: false, heatOut: false, compress: false, expand: false };
+        state.running = true;
+        refreshPauseButton();
+        refreshPresetAndModeUI();
+        refreshNumbersUI();
+      });
+    });
+
+    btnToggleDir.addEventListener('click', () => {
+      state.direction = state.direction === 'expand' ? 'compress' : 'expand';
+      refreshPresetAndModeUI();
+      refreshNumbersUI();
+    });
+
+    btnFreeMode.addEventListener('click', () => {
+      state.preset = null;
+      state.toggled = { heatIn: false, heatOut: false, compress: false, expand: false };
+      state.pressed = { heatIn: false, heatOut: false, compress: false, expand: false };
+      refreshPresetAndModeUI();
+      refreshNumbersUI();
+    });
+
+    // イベント登録：基本操作ボタン（クリック切替＋長押し連続作用）
+    Object.entries(opButtons).forEach(([key, btn]) => {
+      let downTime = 0;
+      let leftDuringPress = false;
+
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        downTime = performance.now();
+        leftDuringPress = false;
+        state.pressed[key] = true;
+        if (!state.running) {
+          state.running = true;
+          refreshPauseButton();
+        }
+        refreshPresetAndModeUI();
+      });
+
+      const releaseBtn = () => {
+        if (!state.pressed[key]) return;
+        const held = performance.now() - downTime;
+        state.pressed[key] = false;
+        if (held < 240 && !leftDuringPress) {
+          state.toggled[key] = !state.toggled[key];
+        }
+        refreshPresetAndModeUI();
+      };
+
+      btn.addEventListener('pointerup', releaseBtn);
+      btn.addEventListener('pointerleave', () => {
+        if (state.pressed[key]) {
+          leftDuringPress = true;
+          state.pressed[key] = false;
+          refreshPresetAndModeUI();
+        }
+      });
+      btn.addEventListener('pointercancel', () => {
+        state.pressed[key] = false;
+        refreshPresetAndModeUI();
+      });
+    });
+
+    function refreshPauseButton() {
+      if (state.running) {
+        btnPause.textContent = '❚❚ 停止';
+        btnPause.classList.remove('paused');
+        runningPill.textContent = '▶ 進行中';
+      } else {
+        btnPause.textContent = '▶ 再開';
+        btnPause.classList.add('paused');
+        runningPill.textContent = '❚❚ 一時停止中';
+      }
+    }
+
+    btnPause.addEventListener('click', () => {
+      state.running = !state.running;
+      refreshPauseButton();
+    });
+
+    btnReset.addEventListener('click', () => {
+      state.preset = null;
+      state.direction = 'expand';
+      state.toggled = { heatIn: false, heatOut: false, compress: false, expand: false };
+      state.pressed = { heatIn: false, heatOut: false, compress: false, expand: false };
+      state.U = 100.0;
+      state.initialU = 100.0;
+      state.totalQ = 0.0;
+      state.totalWIn = 0.0;
+      state.pistonPos = 0.55;
+      state.pistonVel = 0.0;
+      state.qRate = 0.0;
+      state.wInRate = 0.0;
+      state.duRate = 0.0;
+      state.running = true;
+      initMolecules();
+      refreshPauseButton();
+      refreshPresetAndModeUI();
+      refreshNumbersUI();
+      renderCanvas();
+    });
+
+    window.addEventListener('resize', () => {
+      renderCanvas();
+    });
+
+    // アニメーションループ
+    let lastTs = null;
+    let uiAcc = 0;
+
+    function tick(ts) {
+      if (lastTs === null) lastTs = ts;
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+
+      stepPhysics(dt);
+      renderCanvas();
+
+      uiAcc += dt;
+      if (uiAcc >= 0.06) {
+        uiAcc = 0;
+        refreshNumbersUI();
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    initMolecules();
+    refreshFormulaUI();
+    refreshPauseButton();
+    refreshPresetAndModeUI();
+    refreshNumbersUI();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
