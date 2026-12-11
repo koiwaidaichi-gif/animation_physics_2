@@ -1197,7 +1197,8 @@
       if (!Number.isFinite(v) || Math.abs(v) < 0.05) {
         return 0;
       }
-      return Math.round(v * 10) / 10;
+      const rounded = Math.round(v * 10) / 10;
+      return Object.is(rounded, -0) ? 0 : rounded;
     }
 
     function fmtSigned(v) {
@@ -1399,9 +1400,10 @@
       const uPct = Math.max(5, Math.min(100, ((state.U - MIN_U) / (MAX_U - MIN_U)) * 100));
       uBarEl.style.width = `${uPct.toFixed(1)}%`;
 
-      const accum = state.U - state.initialU;
+      const isIsothermal = state.preset === 'isothermal';
+      const accum = isIsothermal ? 0 : state.U - state.initialU;
       duAccumLabel.textContent = `ΔU累計：${fmtSigned(accum)} J`;
-      duRateSubEl.textContent = `変化レート ΔU̇：${fmtSigned(state.duRate)} J/s`;
+      duRateSubEl.textContent = `変化レート ΔU̇：${fmtSigned(isIsothermal ? 0 : state.duRate)} J/s`;
 
       const volL = 0.2 + state.pistonPos * 1.2;
       vValEl.textContent = `${volL.toFixed(2)} L`;
@@ -1417,11 +1419,14 @@
             ? '体積：小さめ（圧縮側）'
             : '体積：基準付近';
 
-      const qTotalVal = normalizeRate(state.totalQ);
       const wInTotalVal = normalizeRate(state.totalWIn);
       const wOutTotalVal = normalizeRate(-wInTotalVal);
-      const duTotalVal =
-        state.convention === 'w_in'
+      const qTotalVal = isIsothermal
+        ? (state.convention === 'w_in' ? normalizeRate(-wInTotalVal) : normalizeRate(wOutTotalVal))
+        : normalizeRate(state.totalQ);
+      const duTotalVal = isIsothermal
+        ? 0
+        : state.convention === 'w_in'
           ? normalizeRate(qTotalVal + wInTotalVal)
           : normalizeRate(qTotalVal - wOutTotalVal);
 
@@ -1565,7 +1570,7 @@
         appliedQ = -appliedWIn;
       }
 
-      const nextU = Math.max(MIN_U, Math.min(MAX_U, prevU + du * h));
+      const nextU = isIsothermal ? prevU : Math.max(MIN_U, Math.min(MAX_U, prevU + du * h));
       const actualDeltaU = nextU - prevU;
 
       if (!isIsothermal && Math.abs(actualDeltaU - du * h) > 1e-9) {
@@ -1594,7 +1599,7 @@
       state.totalWIn += appliedWIn;
 
       if (isIsothermal) {
-        state.totalQ = (state.U - state.initialU) - state.totalWIn;
+        state.totalQ = -state.totalWIn;
       }
 
       const effQRate = h > 0 ? appliedQ / h : 0;
