@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
@@ -824,7 +825,7 @@
       }
 
       .canvas-frame {
-        flex: 1;
+        flex: 0 0 auto;
         min-height: 270px;
         height: clamp(270px, 42vh, 420px);
       }
@@ -1918,7 +1919,7 @@
       const s = dpr;
       const scaleX = cw / (640 * s);
       const scaleY = ch / (460 * s);
-      const uiScale = Math.max(0.62, Math.min(1.25, Math.min(scaleX, scaleY)));
+      const uiScale = Math.max(0.62, Math.min(1.0, Math.min(scaleX, scaleY)));
 
       const cylW = Math.max(115 * s, Math.min(cw * 0.42, 320 * s * uiScale));
       const cylLeft = cw * 0.33 - cylW / 2;
