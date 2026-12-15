@@ -704,10 +704,7 @@
     }
 
     /* =========================================================
-       タブレット表示（768px〜1180px）：
-       左半分：ピストン図（＋メーター）
-       右上1/4：熱力学第一法則 リアルタイム代入
-       右下1/4：4つの代表的な状態変化
+       タブレット表示（768px〜1180px）
        ========================================================= */
     @media (min-width: 768px) and (max-width: 1180px) {
       .app-header {
@@ -1182,12 +1179,15 @@
       initialU: 100.0,
       totalQ: 0.0,
       totalWIn: 0.0,
+
       pistonPos: 0.55,
       pistonVel: 0.0,
 
       qRate: 0.0,
       wInRate: 0.0,
       duRate: 0.0,
+      hasAbsorbedHeat: false,
+      hasReleasedHeat: false,
 
       molecules: [],
       numMolecules: 44
@@ -1279,33 +1279,41 @@
 
     function refreshFormulaUI() {
       if (state.convention === 'w_in') {
-        headerFormulaEl.textContent = 'ΔU = Q + W';
-        btnConvW.classList.add('active');
-        btnConvWOut.classList.remove('active');
-        convBadge.textContent = 'W：された仕事基準';
-        equationCaption.textContent = 'ΔU = Q + W のトータル変化量 [J]（W > 0：された仕事／W < 0：した仕事）';
-        badgeWName.textContent = 'された仕事 W累計';
+        if (headerFormulaEl) headerFormulaEl.textContent = 'ΔU = Q + W';
+        if (btnConvW) btnConvW.classList.add('active');
+        if (btnConvWOut) btnConvWOut.classList.remove('active');
+        if (convBadge) convBadge.textContent = 'W：された仕事基準';
+        if (equationCaption) {
+          equationCaption.textContent = 'ΔU = Q + W のトータル変化量 [J]（W > 0：された仕事／W < 0：した仕事）';
+        }
+        if (badgeWName) badgeWName.textContent = 'された仕事 W累計';
 
-        signRulesEl.innerHTML = `
-          <li><strong style="color:#dc2626;">Q > 0</strong>：吸熱（加熱） / <strong style="color:#0284c7;">Q < 0</strong>：放熱（冷却）</li>
-          <li><strong style="color:#059669;">W > 0</strong>：気体が<strong>された</strong>仕事（圧縮・体積減）</li>
-          <li><strong style="color:#d97706;">W < 0</strong>：気体が<strong>した</strong>仕事（膨張・体積増）</li>
-          <li><strong style="color:#7c3aed;">ΔU = Q + W</strong>：正なら温度上昇、負なら温度低下</li>
-        `;
+        if (signRulesEl) {
+          signRulesEl.innerHTML = `
+            <li><strong style="color:#dc2626;">Q > 0</strong>：吸熱（加熱） / <strong style="color:#0284c7;">Q < 0</strong>：放熱（冷却）</li>
+            <li><strong style="color:#059669;">W > 0</strong>：気体が<strong>された</strong>仕事（圧縮・体積減）</li>
+            <li><strong style="color:#d97706;">W < 0</strong>：気体が<strong>した</strong>仕事（膨張・体積増）</li>
+            <li><strong style="color:#7c3aed;">ΔU = Q + W</strong>：正なら温度上昇、負なら温度低下</li>
+          `;
+        }
       } else {
-        headerFormulaEl.textContent = 'ΔU = Q − W′';
-        btnConvWOut.classList.add('active');
-        btnConvW.classList.remove('active');
-        convBadge.textContent = 'W′：した仕事基準';
-        equationCaption.textContent = 'ΔU = Q − W′ のトータル変化量 [J]（W′ > 0：した仕事／W′ < 0：された仕事）';
-        badgeWName.textContent = 'した仕事 W′累計';
+        if (headerFormulaEl) headerFormulaEl.textContent = 'ΔU = Q − W′';
+        if (btnConvWOut) btnConvWOut.classList.add('active');
+        if (btnConvW) btnConvW.classList.remove('active');
+        if (convBadge) convBadge.textContent = 'W′：した仕事基準';
+        if (equationCaption) {
+          equationCaption.textContent = 'ΔU = Q − W′ のトータル変化量 [J]（W′ > 0：した仕事／W′ < 0：された仕事）';
+        }
+        if (badgeWName) badgeWName.textContent = 'した仕事 W′累計';
 
-        signRulesEl.innerHTML = `
-          <li><strong style="color:#dc2626;">Q > 0</strong>：吸熱（加熱） / <strong style="color:#0284c7;">Q < 0</strong>：放熱（冷却）</li>
-          <li><strong style="color:#d97706;">W′ > 0</strong>：気体が<strong>した</strong>仕事（膨張・体積増）</li>
-          <li><strong style="color:#059669;">W′ < 0</strong>：気体が<strong>された</strong>仕事（圧縮・体積減）</li>
-          <li><strong style="color:#7c3aed;">ΔU = Q − W′</strong>：正なら温度上昇、負なら温度低下</li>
+        if (signRulesEl) {
+          signRulesEl.innerHTML = `
+            <li><strong style="color:#dc2626;">Q > 0</strong>：吸熱（加熱） / <strong style="color:#0284c7;">Q < 0</strong>：放熱（冷却）</li>
+            <li><strong style="color:#d97706;">W′ > 0</strong>：気体が<strong>した</strong>仕事（膨張・体積増）</li>
+            <li><strong style="color:#059669;">W′ < 0</strong>：気体が<strong>された</strong>仕事（圧縮・体積減）</li>
+            <li><strong style="color:#7c3aed;">ΔU = Q − W′</strong>：正なら温度上昇、負なら温度低下</li>
         `;
+        }
       }
       refreshNumbersUI();
     }
@@ -1317,23 +1325,25 @@
 
       const isIsochoric = state.preset === 'isochoric';
       const isAdiabatic = state.preset === 'adiabatic';
-      lockPill.style.display = isIsochoric ? 'inline-flex' : 'none';
-      adiabaticPill.style.display = isAdiabatic ? 'inline-flex' : 'none';
+      if (lockPill) lockPill.style.display = isIsochoric ? 'inline-flex' : 'none';
+      if (adiabaticPill) adiabaticPill.style.display = isAdiabatic ? 'inline-flex' : 'none';
 
       if (state.preset && PRESETS[state.preset]) {
         const p = PRESETS[state.preset];
-        activeModePill.textContent = `プリセット：${p.name}`;
-        presetSubControls.style.display = 'flex';
-        presetSubLabel.textContent = p.subLabel;
-        btnToggleDir.style.display = p.canToggleDir ? 'inline-flex' : 'none';
-        btnToggleDir.textContent =
-          state.direction === 'expand' ? '現在：膨張→（切替：圧縮←）' : '現在：圧縮←（切替：膨張→）';
+        if (activeModePill) activeModePill.textContent = `プリセット：${p.name}`;
+        if (presetSubControls) presetSubControls.style.display = 'flex';
+        if (presetSubLabel) presetSubLabel.textContent = p.subLabel;
+        if (btnToggleDir) {
+          btnToggleDir.style.display = p.canToggleDir ? 'inline-flex' : 'none';
+          btnToggleDir.textContent =
+            state.direction === 'expand' ? '現在：膨張→（切替：圧縮←）' : '現在：圧縮←（切替：膨張→）';
+        }
 
-        explainTitle.textContent = p.title;
-        explainBody.textContent = p.body;
+        if (explainTitle) explainTitle.textContent = p.title;
+        if (explainBody) explainBody.textContent = p.body;
       } else {
-        presetSubControls.style.display = 'none';
-        btnToggleDir.style.display = 'none';
+        if (presetSubControls) presetSubControls.style.display = 'none';
+        if (btnToggleDir) btnToggleDir.style.display = 'none';
 
         const ops = getActiveOps();
         const labels = [];
@@ -1342,33 +1352,37 @@
         if (ops.compress) labels.push('圧縮←');
         if (ops.expand) labels.push('膨張→');
 
-        activeModePill.textContent =
-          labels.length > 0 ? `モード：手動操作（${labels.join(' ＋ ')}）` : 'モード：手動操作（待機中）';
+        if (activeModePill) {
+          activeModePill.textContent =
+            labels.length > 0 ? `モード：手動操作（${labels.join(' ＋ ')}）` : 'モード：手動操作（待機中）';
+        }
 
-        if (ops.heatIn && !ops.heatOut && !ops.compress && !ops.expand) {
-          explainTitle.textContent = '吸熱（Q > 0）による加熱';
-          explainBody.textContent =
-            '外部から熱が流れ込み（Q > 0）、気体分子の平均の速さが増加します。内部エネルギー U が増え、温度 T が上がります。';
-        } else if (ops.heatOut && !ops.heatIn && !ops.compress && !ops.expand) {
-          explainTitle.textContent = '放熱（Q < 0）による冷却';
-          explainBody.textContent =
-            '気体から外部へ熱が逃げていきます（Q < 0）。分子の運動が落ち着き、内部エネルギー U が減って温度 T が下がります。';
-        } else if (ops.compress && !ops.expand && !ops.heatIn && !ops.heatOut) {
-          explainTitle.textContent = '圧縮（気体がされた仕事：W > 0 / W′ < 0）';
-          explainBody.textContent =
-            'ピストンが下がって体積が減ります。気体が外部から仕事される（W > 0）ため、内部エネルギー U が増加して温度が上がります。';
-        } else if (ops.expand && !ops.compress && !ops.heatIn && !ops.heatOut) {
-          explainTitle.textContent = '膨張（気体がする仕事：W′ > 0 / W < 0）';
-          explainBody.textContent =
-            '気体がピストンを押し上げて体積が増えます。気体が外部へ仕事をする（W′ > 0）ため、内部エネルギー U が減少して温度が下がります。';
-        } else if (labels.length > 0) {
-          explainTitle.textContent = `複合操作（${labels.join(' ＋ ')}）`;
-          explainBody.textContent =
-            '複数の操作を同時に適用しています。Q と W（または W′）の符号と大きさから、ΔU が正・負・0 のどれになるか確認しましょう。';
-        } else {
-          explainTitle.textContent = '手動操作モード（待機中）';
-          explainBody.textContent =
-            '「吸熱↑」「放熱↓」「圧縮←」「膨張→」を押すか、上の「4つの代表的な状態変化」を選んで観察しましょう。';
+        if (explainTitle && explainBody) {
+          if (ops.heatIn && !ops.heatOut && !ops.compress && !ops.expand) {
+            explainTitle.textContent = '吸熱（Q > 0）による加熱';
+            explainBody.textContent =
+              '外部から熱が流れ込み（Q > 0）、気体分子の平均の速さが増加します。内部エネルギー U が増え、温度 T が上がります。';
+          } else if (ops.heatOut && !ops.heatIn && !ops.compress && !ops.expand) {
+            explainTitle.textContent = '放熱（Q < 0）による冷却';
+            explainBody.textContent =
+              '気体から外部へ熱が逃げていきます（Q < 0）。分子の運動が落ち着き、内部エネルギー U が減って温度 T が下がります。';
+          } else if (ops.compress && !ops.expand && !ops.heatIn && !ops.heatOut) {
+            explainTitle.textContent = '圧縮（気体がされた仕事：W > 0 / W′ < 0）';
+            explainBody.textContent =
+              'ピストンが下がって体積が減ります。気体が外部から仕事される（W > 0）ため、内部エネルギー U が増加して温度が上がります。';
+          } else if (ops.expand && !ops.compress && !ops.heatIn && !ops.heatOut) {
+            explainTitle.textContent = '膨張（気体がする仕事：W′ > 0 / W < 0）';
+            explainBody.textContent =
+              '気体がピストンを押し上げて体積が増えます。気体が外部へ仕事をする（W′ > 0）ため、内部エネルギー U が減少して温度が下がります。';
+          } else if (labels.length > 0) {
+            explainTitle.textContent = `複合操作（${labels.join(' ＋ ')}）`;
+            explainBody.textContent =
+              '複数の操作を同時に適用しています。Q と W（または W′）の符号と大きさから、ΔU が正・負・0 のどれになるか確認しましょう。';
+          } else {
+            explainTitle.textContent = '手動操作モード（待機中）';
+            explainBody.textContent =
+              '「吸熱↑」「放熱↓」「圧縮←」「膨張→」を押すか、上の「4つの代表的な状態変化」を選んで観察しましょう。';
+          }
         }
       }
 
@@ -1381,43 +1395,45 @@
 
     function refreshNumbersUI() {
       const approxTempK = Math.round(state.U * 3.0);
-      tempValEl.textContent = `${approxTempK} K`;
+      if (tempValEl) tempValEl.textContent = `${approxTempK} K`;
       const tempPct = Math.max(5, Math.min(100, ((approxTempK - 105) / (720 - 105)) * 100));
-      tempBarEl.style.width = `${tempPct.toFixed(1)}%`;
+      if (tempBarEl) tempBarEl.style.width = `${tempPct.toFixed(1)}%`;
 
       if (approxTempK >= 360) {
-        tempLevelLabel.textContent = '高温';
-        tempSubEl.textContent = '分子の平均運動エネルギー：大（速い）';
+        if (tempLevelLabel) tempLevelLabel.textContent = '高温';
+        if (tempSubEl) tempSubEl.textContent = '分子の平均運動エネルギー：大（速い）';
       } else if (approxTempK <= 240) {
-        tempLevelLabel.textContent = '低温';
-        tempSubEl.textContent = '分子の平均運動エネルギー：小（遅い）';
+        if (tempLevelLabel) tempLevelLabel.textContent = '低温';
+        if (tempSubEl) tempSubEl.textContent = '分子の平均運動エネルギー：小（遅い）';
       } else {
-        tempLevelLabel.textContent = '標準';
-        tempSubEl.textContent = '分子の平均運動エネルギー：基準';
+        if (tempLevelLabel) tempLevelLabel.textContent = '標準';
+        if (tempSubEl) tempSubEl.textContent = '分子の平均運動エネルギー：基準';
       }
 
-      uValEl.textContent = `${state.U.toFixed(1)} J`;
+      if (uValEl) uValEl.textContent = `${state.U.toFixed(1)} J`;
       const uPct = Math.max(5, Math.min(100, ((state.U - MIN_U) / (MAX_U - MIN_U)) * 100));
-      uBarEl.style.width = `${uPct.toFixed(1)}%`;
+      if (uBarEl) uBarEl.style.width = `${uPct.toFixed(1)}%`;
 
       const isIsothermal = state.preset === 'isothermal';
       const accum = isIsothermal ? 0 : state.U - state.initialU;
-      duAccumLabel.textContent = `ΔU累計：${fmtSigned(accum)} J`;
-      duRateSubEl.textContent = `変化レート ΔU̇：${fmtSigned(isIsothermal ? 0 : state.duRate)} J/s`;
+      if (duAccumLabel) duAccumLabel.textContent = `ΔU累計：${fmtSigned(accum)} J`;
+      if (duRateSubEl) duRateSubEl.textContent = `変化レート ΔU̇：${fmtSigned(isIsothermal ? 0 : state.duRate)} J/s`;
 
       const volL = 0.2 + state.pistonPos * 1.2;
-      vValEl.textContent = `${volL.toFixed(2)} L`;
+      if (vValEl) vValEl.textContent = `${volL.toFixed(2)} L`;
       const vPct = Math.max(5, Math.min(100, ((volL - 0.2) / 1.2) * 100));
-      vBarEl.style.width = `${vPct.toFixed(1)}%`;
+      if (vBarEl) vBarEl.style.width = `${vPct.toFixed(1)}%`;
 
       const estAtm = (state.U / 100.0) / Math.max(0.25, volL);
-      pressureLabel.textContent = `圧力目安：${estAtm.toFixed(2)} atm`;
-      vSubEl.textContent =
-        state.pistonPos > 0.65
-          ? '体積：大きめ（膨張側）'
-          : state.pistonPos < 0.38
-            ? '体積：小さめ（圧縮側）'
-            : '体積：基準付近';
+      if (pressureLabel) pressureLabel.textContent = `圧力目安：${estAtm.toFixed(2)} atm`;
+      if (vSubEl) {
+        vSubEl.textContent =
+          state.pistonPos > 0.65
+            ? '体積：大きめ（膨張側）'
+            : state.pistonPos < 0.38
+              ? '体積：小さめ（圧縮側）'
+              : '体積：基準付近';
+      }
 
       const wInTotalVal = normalizeRate(state.totalWIn);
       const wOutTotalVal = normalizeRate(-wInTotalVal);
@@ -1430,58 +1446,64 @@
           ? normalizeRate(qTotalVal + wInTotalVal)
           : normalizeRate(qTotalVal - wOutTotalVal);
 
-      badgeDuNum.textContent = fmtSigned(duTotalVal);
-      if (duTotalVal > 0.05) {
-        badgeDuTag.textContent = '増加（ΔU > 0）';
-        badgeDuTag.className = 'sign-badge-tag tag-pos';
-      } else if (duTotalVal < -0.05) {
-        badgeDuTag.textContent = '減少（ΔU < 0）';
-        badgeDuTag.className = 'sign-badge-tag tag-neg';
-      } else {
-        badgeDuTag.textContent = '変化なし（ΔU = 0）';
-        badgeDuTag.className = 'sign-badge-tag tag-zero';
+      if (badgeDuNum && badgeDuTag) {
+        badgeDuNum.textContent = fmtSigned(duTotalVal);
+        if (duTotalVal > 0.05) {
+          badgeDuTag.textContent = '増加（ΔU > 0）';
+          badgeDuTag.className = 'sign-badge-tag tag-pos';
+        } else if (duTotalVal < -0.05) {
+          badgeDuTag.textContent = '減少（ΔU < 0）';
+          badgeDuTag.className = 'sign-badge-tag tag-neg';
+        } else {
+          badgeDuTag.textContent = '変化なし（ΔU = 0）';
+          badgeDuTag.className = 'sign-badge-tag tag-zero';
+        }
       }
 
-      badgeQNum.textContent = fmtSigned(qTotalVal);
-      if (qTotalVal > 0.05) {
-        badgeQTag.textContent = '吸熱累計（Q > 0）';
-        badgeQTag.className = 'sign-badge-tag tag-pos';
-      } else if (qTotalVal < -0.05) {
-        badgeQTag.textContent = '放熱累計（Q < 0）';
-        badgeQTag.className = 'sign-badge-tag tag-neg';
-      } else {
-        badgeQTag.textContent = 'Q累計 = 0';
-        badgeQTag.className = 'sign-badge-tag tag-zero';
+      if (badgeQNum && badgeQTag) {
+        badgeQNum.textContent = fmtSigned(qTotalVal);
+        if (qTotalVal > 0.05) {
+          badgeQTag.textContent = '吸熱累計（Q > 0）';
+          badgeQTag.className = 'sign-badge-tag tag-pos';
+        } else if (qTotalVal < -0.05) {
+          badgeQTag.textContent = '放熱累計（Q < 0）';
+          badgeQTag.className = 'sign-badge-tag tag-neg';
+        } else {
+          badgeQTag.textContent = 'Q累計 = 0';
+          badgeQTag.className = 'sign-badge-tag tag-zero';
+        }
       }
 
-      if (state.convention === 'w_in') {
-        badgeWNum.textContent = fmtSigned(wInTotalVal);
-        if (wInTotalVal > 0.05) {
-          badgeWTag.textContent = 'された仕事累計（W > 0）';
-          badgeWTag.className = 'sign-badge-tag tag-work-in';
-        } else if (wInTotalVal < -0.05) {
-          badgeWTag.textContent = 'した仕事累計（W < 0）';
-          badgeWTag.className = 'sign-badge-tag tag-work-out';
+      if (badgeWNum && badgeWTag && equationLive) {
+        if (state.convention === 'w_in') {
+          badgeWNum.textContent = fmtSigned(wInTotalVal);
+          if (wInTotalVal > 0.05) {
+            badgeWTag.textContent = 'された仕事累計（W > 0）';
+            badgeWTag.className = 'sign-badge-tag tag-work-in';
+          } else if (wInTotalVal < -0.05) {
+            badgeWTag.textContent = 'した仕事累計（W < 0）';
+            badgeWTag.className = 'sign-badge-tag tag-work-out';
+          } else {
+            badgeWTag.textContent = 'W累計 = 0';
+            badgeWTag.className = 'sign-badge-tag tag-zero';
+          }
+          equationLive.textContent =
+            `(${fmtSigned(duTotalVal)}) = (${fmtSigned(qTotalVal)}) + (${fmtSigned(wInTotalVal)})`;
         } else {
-          badgeWTag.textContent = 'W累計 = 0';
-          badgeWTag.className = 'sign-badge-tag tag-zero';
+          badgeWNum.textContent = fmtSigned(wOutTotalVal);
+          if (wOutTotalVal > 0.05) {
+            badgeWTag.textContent = 'した仕事累計（W′ > 0）';
+            badgeWTag.className = 'sign-badge-tag tag-work-out';
+          } else if (wOutTotalVal < -0.05) {
+            badgeWTag.textContent = 'された仕事累計（W′ < 0）';
+            badgeWTag.className = 'sign-badge-tag tag-work-in';
+          } else {
+            badgeWTag.textContent = 'W′累計 = 0';
+            badgeWTag.className = 'sign-badge-tag tag-zero';
+          }
+          equationLive.textContent =
+            `(${fmtSigned(duTotalVal)}) = (${fmtSigned(qTotalVal)}) − (${fmtSigned(wOutTotalVal)})`;
         }
-        equationLive.textContent =
-          `(${fmtSigned(duTotalVal)}) = (${fmtSigned(qTotalVal)}) + (${fmtSigned(wInTotalVal)})`;
-      } else {
-        badgeWNum.textContent = fmtSigned(wOutTotalVal);
-        if (wOutTotalVal > 0.05) {
-          badgeWTag.textContent = 'した仕事累計（W′ > 0）';
-          badgeWTag.className = 'sign-badge-tag tag-work-out';
-        } else if (wOutTotalVal < -0.05) {
-          badgeWTag.textContent = 'された仕事累計（W′ < 0）';
-          badgeWTag.className = 'sign-badge-tag tag-work-in';
-        } else {
-          badgeWTag.textContent = 'W′累計 = 0';
-          badgeWTag.className = 'sign-badge-tag tag-zero';
-        }
-        equationLive.textContent =
-          `(${fmtSigned(duTotalVal)}) = (${fmtSigned(qTotalVal)}) − (${fmtSigned(wOutTotalVal)})`;
       }
     }
 
@@ -1607,6 +1629,12 @@
       state.qRate = normalizeRate(effQRate);
       state.wInRate = normalizeRate(effWInRate);
       state.duRate = isIsothermal ? 0 : normalizeRate(state.qRate + state.wInRate);
+
+      if (state.qRate > 0.05) {
+        state.hasAbsorbedHeat = true;
+      } else if (state.qRate < -0.05) {
+        state.hasReleasedHeat = true;
+      }
 
       const tempRatio = Math.max(0.35, state.U / 100.0);
       const speedFactor = Math.sqrt(tempRatio) * 1.5;
@@ -1800,9 +1828,31 @@
 
       const isHeating = state.qRate > 0.05;
       const isCooling = state.qRate < -0.05;
+      const showAbsorbed = isHeating || state.hasAbsorbedHeat;
+      const showReleased = isCooling || state.hasReleasedHeat;
 
-      ctx.fillStyle = isHeating ? '#ffe4e6' : isCooling ? '#e0f2fe' : isAdiabatic ? '#fef3c7' : '#f1f5f9';
-      ctx.strokeStyle = isHeating ? '#f43f5e' : isCooling ? '#0ea5e9' : isAdiabatic ? '#f59e0b' : '#94a3b8';
+      ctx.fillStyle = isHeating
+        ? '#ffe4e6'
+        : isCooling
+          ? '#e0f2fe'
+          : showAbsorbed
+            ? '#fff1f2'
+            : showReleased
+              ? '#f0f9ff'
+              : isAdiabatic
+                ? '#fef3c7'
+                : '#f1f5f9';
+      ctx.strokeStyle = isHeating
+        ? '#f43f5e'
+        : isCooling
+          ? '#0ea5e9'
+          : showAbsorbed
+            ? '#fb7185'
+            : showReleased
+              ? '#38bdf8'
+              : isAdiabatic
+                ? '#f59e0b'
+                : '#94a3b8';
       ctx.lineWidth = 2.5 * s;
       ctx.beginPath();
       ctx.roundRect(cylLeft + 4 * s, heaterY, cylW - 8 * s, heaterH, 8 * s);
@@ -1813,13 +1863,16 @@
       ctx.font = `800 ${13 * s}px "Noto Sans JP", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const heatLabel = isHeating
-        ? '吸熱中（Q > 0）'
-        : isCooling
-          ? '放熱中（Q < 0）'
-          : isAdiabatic
-            ? '断熱（Q = 0・熱遮断）'
-            : '熱の出入りなし（Q = 0）';
+      const heatLabel =
+        showAbsorbed && showReleased
+          ? '吸熱中（Q > 0）・放熱中（Q < 0）'
+          : showAbsorbed
+            ? '吸熱中（Q > 0）'
+            : showReleased
+              ? '放熱中（Q < 0）'
+              : isAdiabatic
+                ? '断熱（Q = 0・熱遮断）'
+                : '熱の出入りなし（Q = 0）';
       ctx.fillText(heatLabel, cylLeft + cylW / 2, heaterY + heaterH / 2);
 
       if (isHeating || isCooling) {
@@ -1880,17 +1933,21 @@
       );
     }
 
-    btnConvW.addEventListener('click', () => {
-      state.convention = 'w_in';
-      refreshFormulaUI();
-      renderCanvas();
-    });
+    if (btnConvW) {
+      btnConvW.addEventListener('click', () => {
+        state.convention = 'w_in';
+        refreshFormulaUI();
+        renderCanvas();
+      });
+    }
 
-    btnConvWOut.addEventListener('click', () => {
-      state.convention = 'w_out';
-      refreshFormulaUI();
-      renderCanvas();
-    });
+    if (btnConvWOut) {
+      btnConvWOut.addEventListener('click', () => {
+        state.convention = 'w_out';
+        refreshFormulaUI();
+        renderCanvas();
+      });
+    }
 
     document.querySelectorAll('.preset-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1904,21 +1961,26 @@
       });
     });
 
-    btnToggleDir.addEventListener('click', () => {
-      state.direction = state.direction === 'expand' ? 'compress' : 'expand';
-      refreshPresetAndModeUI();
-      refreshNumbersUI();
-    });
+    if (btnToggleDir) {
+      btnToggleDir.addEventListener('click', () => {
+        state.direction = state.direction === 'expand' ? 'compress' : 'expand';
+        refreshPresetAndModeUI();
+        refreshNumbersUI();
+      });
+    }
 
-    btnFreeMode.addEventListener('click', () => {
-      state.preset = null;
-      state.toggled = { heatIn: false, heatOut: false, compress: false, expand: false };
-      state.pressed = { heatIn: false, heatOut: false, compress: false, expand: false };
-      refreshPresetAndModeUI();
-      refreshNumbersUI();
-    });
+    if (btnFreeMode) {
+      btnFreeMode.addEventListener('click', () => {
+        state.preset = null;
+        state.toggled = { heatIn: false, heatOut: false, compress: false, expand: false };
+        state.pressed = { heatIn: false, heatOut: false, compress: false, expand: false };
+        refreshPresetAndModeUI();
+        refreshNumbersUI();
+      });
+    }
 
     Object.entries(opButtons).forEach(([key, btn]) => {
+      if (!btn) return;
       let downTime = 0;
       let leftDuringPress = false;
 
@@ -1960,42 +2022,52 @@
 
     function refreshPauseButton() {
       if (state.running) {
-        btnPause.textContent = '❚❚ 停止';
-        btnPause.classList.remove('paused');
-        runningPill.textContent = '▶ 進行中';
+        if (btnPause) {
+          btnPause.textContent = '❚❚ 停止';
+          btnPause.classList.remove('paused');
+        }
+        if (runningPill) runningPill.textContent = '▶ 進行中';
       } else {
-        btnPause.textContent = '▶ 再開';
-        btnPause.classList.add('paused');
-        runningPill.textContent = '❚❚ 一時停止中';
+        if (btnPause) {
+          btnPause.textContent = '▶ 再開';
+          btnPause.classList.add('paused');
+        }
+        if (runningPill) runningPill.textContent = '❚❚ 一時停止中';
       }
     }
 
-    btnPause.addEventListener('click', () => {
-      state.running = !state.running;
-      refreshPauseButton();
-    });
+    if (btnPause) {
+      btnPause.addEventListener('click', () => {
+        state.running = !state.running;
+        refreshPauseButton();
+      });
+    }
 
-    btnReset.addEventListener('click', () => {
-      state.preset = null;
-      state.direction = 'expand';
-      state.toggled = { heatIn: false, heatOut: false, compress: false, expand: false };
-      state.pressed = { heatIn: false, heatOut: false, compress: false, expand: false };
-      state.U = 100.0;
-      state.initialU = 100.0;
-      state.totalQ = 0.0;
-      state.totalWIn = 0.0;
-      state.pistonPos = 0.55;
-      state.pistonVel = 0.0;
-      state.qRate = 0.0;
-      state.wInRate = 0.0;
-      state.duRate = 0.0;
-      state.running = true;
-      initMolecules();
-      refreshPauseButton();
-      refreshPresetAndModeUI();
-      refreshNumbersUI();
-      renderCanvas();
-    });
+    if (btnReset) {
+      btnReset.addEventListener('click', () => {
+        state.preset = null;
+        state.direction = 'expand';
+        state.toggled = { heatIn: false, heatOut: false, compress: false, expand: false };
+        state.pressed = { heatIn: false, heatOut: false, compress: false, expand: false };
+        state.U = 100.0;
+        state.initialU = 100.0;
+        state.totalQ = 0.0;
+        state.totalWIn = 0.0;
+        state.pistonPos = 0.55;
+        state.pistonVel = 0.0;
+        state.qRate = 0.0;
+        state.wInRate = 0.0;
+        state.duRate = 0.0;
+        state.hasAbsorbedHeat = false;
+        state.hasReleasedHeat = false;
+        state.running = true;
+        initMolecules();
+        refreshPauseButton();
+        refreshPresetAndModeUI();
+        refreshNumbersUI();
+        renderCanvas();
+      });
+    }
 
     window.addEventListener('resize', () => {
       renderCanvas();
