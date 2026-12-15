@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
@@ -717,58 +718,72 @@
        ========================================================= */
     @media (min-width: 768px) and (max-width: 1180px) {
       .app-header {
-        padding: 8px 14px;
+        padding: 10px 16px;
       }
 
       .app-title {
-        font-size: 17px;
+        font-size: 18px;
       }
 
       .formula-main-display {
-        font-size: 16px;
+        font-size: 17px;
+      }
+
+      .seg-btn {
+        font-size: 12px;
+        padding: 5px 10px;
       }
 
       .main-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
         grid-template-rows: auto auto;
-        gap: 12px;
-        padding: 12px 14px 16px;
+        gap: 14px;
+        padding: 14px 16px 18px;
         min-height: calc(100vh - 64px);
       }
 
       .left-col {
         grid-column: 1;
         grid-row: 1 / span 2;
-        gap: 10px;
+        gap: 12px;
         min-width: 0;
       }
 
       .canvas-card {
         flex: 1;
         min-height: 0;
-        padding: 10px;
+        padding: 12px;
         gap: 8px;
       }
 
       .canvas-frame {
         flex: 1;
-        min-height: 260px;
+        min-height: 290px;
         aspect-ratio: 4 / 3;
         height: auto;
       }
 
+      .canvas-legend {
+        font-size: 12px;
+        gap: 6px;
+      }
+
       .meters-card {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
+        gap: 10px;
       }
 
       .state-box {
-        padding: 8px 10px;
+        padding: 10px 11px;
         min-width: 0;
       }
 
       .state-value-big {
-        font-size: 17px;
+        font-size: 18px;
+      }
+
+      .state-sub {
+        font-size: 11.5px;
       }
 
       .right-col {
@@ -778,17 +793,29 @@
       #equation-card {
         grid-column: 2;
         grid-row: 1;
-        padding: 12px 14px;
+        padding: 14px 16px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         min-width: 0;
       }
 
+      #equation-card .equation-live {
+        font-size: 16px;
+      }
+
+      #equation-card .sign-badge {
+        padding: 8px 6px;
+      }
+
+      #equation-card .sign-badge-num {
+        font-size: 16px;
+      }
+
       #presets-card {
         grid-column: 2;
         grid-row: 2;
-        padding: 12px 14px;
+        padding: 14px 16px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -796,27 +823,47 @@
       }
 
       #presets-card .preset-grid {
-        gap: 6px;
+        gap: 8px;
       }
 
       #presets-card .preset-btn {
-        padding: 8px 10px;
+        padding: 9px 11px;
         min-width: 0;
       }
 
       #presets-card .preset-name {
-        font-size: 13.5px;
+        font-size: 14px;
       }
 
       #presets-card .preset-desc {
-        font-size: 11px;
-        line-height: 1.25;
+        font-size: 11.5px;
+        line-height: 1.35;
       }
 
-      #ops-card,
+      #ops-card {
+        grid-column: 1 / -1;
+        min-width: 0;
+        padding: 14px 16px;
+      }
+
+      #ops-card .op-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      #ops-card .op-btn {
+        padding: 12px 10px;
+      }
+
+      #ops-card .sys-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
       #explain-card {
         grid-column: 1 / -1;
         min-width: 0;
+        padding: 14px 16px;
       }
     }
 
