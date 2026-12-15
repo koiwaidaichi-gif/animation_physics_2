@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
@@ -311,10 +310,19 @@
     }
 
     .state-value-big {
-      font-size: 22px;
+      font-size: clamp(16px, 1.8vw, 22px);
       font-weight: 900;
       color: var(--text-main);
       line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .state-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 4px;
+      overflow-wrap: anywhere;
     }
 
     .state-sub {
@@ -382,15 +390,15 @@
     }
 
     .equation-live {
-      font-size: 17px;
+      font-size: clamp(14px, 1.5vw, 17px);
       font-weight: 900;
       color: var(--text-main);
-      word-break: break-word;
+      overflow-wrap: anywhere;
     }
 
     .sign-badges-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
     }
 
@@ -409,9 +417,10 @@
     }
 
     .sign-badge-num {
-      font-size: 18px;
+      font-size: clamp(15px, 1.5vw, 18px);
       font-weight: 900;
       margin: 2px 0;
+      overflow-wrap: anywhere;
     }
 
     .sign-badge-tag {
@@ -720,8 +729,8 @@
       }
 
       .main-grid {
-        grid-template-columns: 1fr 1fr;
-        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto;
         gap: 12px;
         padding: 12px 14px 16px;
         min-height: calc(100vh - 64px);
@@ -731,7 +740,7 @@
         grid-column: 1;
         grid-row: 1 / span 2;
         gap: 10px;
-        min-height: 0;
+        min-width: 0;
       }
 
       .canvas-card {
@@ -743,7 +752,8 @@
 
       .canvas-frame {
         flex: 1;
-        min-height: 290px;
+        min-height: 260px;
+        aspect-ratio: 4 / 3;
         height: auto;
       }
 
@@ -754,6 +764,7 @@
 
       .state-box {
         padding: 8px 10px;
+        min-width: 0;
       }
 
       .state-value-big {
@@ -771,7 +782,7 @@
         display: flex;
         flex-direction: column;
         justify-content: center;
-        min-height: 0;
+        min-width: 0;
       }
 
       #presets-card {
@@ -781,7 +792,7 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        min-height: 0;
+        min-width: 0;
       }
 
       #presets-card .preset-grid {
@@ -790,6 +801,7 @@
 
       #presets-card .preset-btn {
         padding: 8px 10px;
+        min-width: 0;
       }
 
       #presets-card .preset-name {
@@ -804,6 +816,29 @@
       #ops-card,
       #explain-card {
         grid-column: 1 / -1;
+        min-width: 0;
+      }
+    }
+
+    /* スマホ表示（〜767px） */
+    @media (max-width: 767px) {
+      .main-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+      }
+
+      .canvas-frame {
+        height: auto;
+        min-height: 260px;
+        aspect-ratio: 4 / 3;
+      }
+
+      .meters-card {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .preset-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -1707,8 +1742,10 @@
     function renderCanvas() {
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const cw = Math.max(320, Math.floor(rect.width * dpr));
-      const ch = Math.max(280, Math.floor(rect.height * dpr));
+      const cssW = Math.max(280, rect.width || 600);
+      const cssH = Math.max(240, rect.height || 420);
+      const cw = Math.max(280, Math.floor(cssW * dpr));
+      const ch = Math.max(240, Math.floor(cssH * dpr));
 
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;
@@ -1718,18 +1755,22 @@
       ctx.clearRect(0, 0, cw, ch);
 
       const s = dpr;
-      const cylW = Math.min(cw * 0.44, 320 * s);
-      const cylLeft = cw * 0.34 - cylW / 2;
+      const scaleX = cw / (640 * s);
+      const scaleY = ch / (460 * s);
+      const uiScale = Math.max(0.62, Math.min(1.25, Math.min(scaleX, scaleY)));
+
+      const cylW = Math.max(120 * s, Math.min(cw * 0.42, 320 * s * uiScale));
+      const cylLeft = cw * 0.33 - cylW / 2;
       const cylRight = cylLeft + cylW;
 
-      const heaterH = 34 * s;
-      const heaterY = ch - heaterH - 14 * s;
+      const heaterH = Math.max(24 * s, 34 * s * uiScale);
+      const heaterY = ch - heaterH - Math.max(8 * s, 14 * s * uiScale);
       const cylBottom = heaterY - 6 * s;
-      const cylTop = 44 * s;
-      const spanH = cylBottom - cylTop - 34 * s;
+      const cylTop = Math.max(32 * s, 44 * s * uiScale);
+      const spanH = Math.max(60 * s, cylBottom - cylTop - 32 * s * uiScale);
 
       const pistonBottomY = cylBottom - (0.14 + state.pistonPos * 0.82) * spanH;
-      const pistonH = 24 * s;
+      const pistonH = Math.max(16 * s, 24 * s * uiScale);
       const pistonTopY = pistonBottomY - pistonH;
 
       const tCol = getTempColor(state.U);
@@ -1747,18 +1788,18 @@
       ctx.strokeStyle = '#94a3b8';
       ctx.fillStyle = '#334155';
       ctx.lineWidth = 2 * s;
-      ctx.font = `700 ${12 * s}px "Noto Sans JP", sans-serif`;
+      ctx.font = `700 ${Math.max(10 * s, 12 * s * uiScale)}px "Noto Sans JP", sans-serif`;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       for (let i = 1; i <= 4; i++) {
         const frac = i / 5;
         const tickY = cylBottom - (0.14 + frac * 0.82) * spanH;
         ctx.beginPath();
-        ctx.moveTo(cylLeft - 10 * s, tickY);
+        ctx.moveTo(cylLeft - 8 * s * uiScale, tickY);
         ctx.lineTo(cylLeft, tickY);
         ctx.stroke();
         const volMark = (0.2 + frac * 1.2).toFixed(1);
-        ctx.fillText(`${volMark} L`, cylLeft - 14 * s, tickY);
+        ctx.fillText(`${volMark} L`, cylLeft - 12 * s * uiScale, tickY);
       }
       ctx.restore();
 
@@ -1860,7 +1901,7 @@
       ctx.stroke();
 
       ctx.fillStyle = '#1e293b';
-      ctx.font = `800 ${13 * s}px "Noto Sans JP", sans-serif`;
+      ctx.font = `800 ${Math.max(10 * s, 13 * s * uiScale)}px "Noto Sans JP", sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const heatLabel =
@@ -1873,7 +1914,7 @@
               : isAdiabatic
                 ? '断熱（Q = 0・熱遮断）'
                 : '熱の出入りなし（Q = 0）';
-      ctx.fillText(heatLabel, cylLeft + cylW / 2, heaterY + heaterH / 2);
+      ctx.fillText(heatLabel, cylLeft + cylW / 2, heaterY + heaterH / 2, cylW - 14 * s);
 
       if (isHeating || isCooling) {
         const arrowCol = isHeating ? '#e11d48' : '#0284c7';
@@ -1887,49 +1928,54 @@
         }
       }
 
-      const arrowX = cylRight + 28 * s;
+      const arrowX = cylRight + Math.max(14 * s, 24 * s * uiScale);
+      const labelX = arrowX + Math.max(8 * s, 12 * s * uiScale);
+      const maxLabelW = Math.max(60 * s, cw - labelX - 10 * s);
       const midY = (pistonTopY + pistonBottomY) / 2;
 
       if (!isLocked && (ops.compress || state.pistonVel < -0.02)) {
-        drawArrow(arrowX, midY - 24 * s, arrowX, midY + 22 * s, '#10b981', 5 * s, 12 * s);
+        drawArrow(arrowX, midY - 20 * s * uiScale, arrowX, midY + 18 * s * uiScale, '#10b981', 4.5 * s * uiScale, 11 * s * uiScale);
         ctx.textAlign = 'left';
         ctx.fillStyle = '#047857';
-        ctx.font = `900 ${14 * s}px "Noto Sans JP", sans-serif`;
-        ctx.fillText('圧縮 ←（下降）', arrowX + 12 * s, midY - 11 * s);
-        ctx.font = `800 ${12 * s}px "Noto Sans JP", sans-serif`;
+        ctx.font = `900 ${Math.max(10.5 * s, 13.5 * s * uiScale)}px "Noto Sans JP", sans-serif`;
+        ctx.fillText('圧縮 ←（下降）', labelX, midY - 10 * s * uiScale, maxLabelW);
+        ctx.font = `800 ${Math.max(9.5 * s, 11.5 * s * uiScale)}px "Noto Sans JP", sans-serif`;
         ctx.fillText(
           state.convention === 'w_in' ? 'W > 0（された仕事）' : 'W′ < 0（された仕事）',
-          arrowX + 12 * s,
-          midY + 10 * s
+          labelX,
+          midY + 9 * s * uiScale,
+          maxLabelW
         );
       } else if (!isLocked && (ops.expand || state.pistonVel > 0.02)) {
-        drawArrow(arrowX, midY + 22 * s, arrowX, midY - 24 * s, '#f59e0b', 5 * s, 12 * s);
+        drawArrow(arrowX, midY + 18 * s * uiScale, arrowX, midY - 20 * s * uiScale, '#f59e0b', 4.5 * s * uiScale, 11 * s * uiScale);
         ctx.textAlign = 'left';
         ctx.fillStyle = '#b45309';
-        ctx.font = `900 ${14 * s}px "Noto Sans JP", sans-serif`;
-        ctx.fillText('膨張 →（上昇）', arrowX + 12 * s, midY - 11 * s);
-        ctx.font = `800 ${12 * s}px "Noto Sans JP", sans-serif`;
+        ctx.font = `900 ${Math.max(10.5 * s, 13.5 * s * uiScale)}px "Noto Sans JP", sans-serif`;
+        ctx.fillText('膨張 →（上昇）', labelX, midY - 10 * s * uiScale, maxLabelW);
+        ctx.font = `800 ${Math.max(9.5 * s, 11.5 * s * uiScale)}px "Noto Sans JP", sans-serif`;
         ctx.fillText(
           state.convention === 'w_in' ? 'W < 0（した仕事）' : 'W′ > 0（した仕事）',
-          arrowX + 12 * s,
-          midY + 10 * s
+          labelX,
+          midY + 9 * s * uiScale,
+          maxLabelW
         );
       } else if (isLocked) {
         ctx.textAlign = 'left';
         ctx.fillStyle = '#6d28d9';
-        ctx.font = `800 ${13 * s}px "Noto Sans JP", sans-serif`;
-        ctx.fillText('🔒 ピストン固定（ΔV = 0）', arrowX + 8 * s, midY);
+        ctx.font = `800 ${Math.max(10 * s, 12.5 * s * uiScale)}px "Noto Sans JP", sans-serif`;
+        ctx.fillText('🔒 ピストン固定（ΔV = 0）', labelX, midY, maxLabelW);
       }
 
       const approxTempK = Math.round(state.U * 3.0);
       const volL = (0.2 + state.pistonPos * 1.2).toFixed(2);
       ctx.textAlign = 'left';
       ctx.fillStyle = '#1e293b';
-      ctx.font = `900 ${13.5 * s}px "Noto Sans JP", sans-serif`;
+      ctx.font = `900 ${Math.max(10.5 * s, 13 * s * uiScale)}px "Noto Sans JP", sans-serif`;
       ctx.fillText(
         `T = ${approxTempK} K   |   U = ${state.U.toFixed(1)} J   |   V = ${volL} L`,
-        14 * s,
-        22 * s
+        12 * s,
+        20 * s,
+        cw - 24 * s
       );
     }
 
@@ -2072,6 +2118,13 @@
     window.addEventListener('resize', () => {
       renderCanvas();
     });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const canvasResizeObserver = new ResizeObserver(() => {
+        renderCanvas();
+      });
+      canvasResizeObserver.observe(canvas);
+    }
 
     let lastTs = null;
     let uiAcc = 0;
