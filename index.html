@@ -19,26 +19,19 @@
       --border: #dbeafe;
       --border-strong: #bfdbfe;
 
-      --heat-in: #ef4444;
       --heat-in-bg: #fff5f5;
       --heat-in-border: #fecaca;
 
-      --heat-out: #0ea5e9;
       --heat-out-bg: #f0f9ff;
       --heat-out-border: #bae6fd;
 
-      --comp: #10b981;
       --comp-bg: #f0fdf9;
       --comp-border: #a7f3d0;
 
-      --exp: #f59e0b;
       --exp-bg: #fffbeb;
       --exp-border: #fde68a;
 
       --energy: #8b5cf6;
-      --energy-bg: #f5f3ff;
-      --energy-border: #ddd6fe;
-
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
     }
@@ -56,80 +49,106 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      overflow-x: clip;
     }
 
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
 
-    /* ヘッダー */
+    /* ヘッダー（バナー右上に公式＆仕事の視点切替枠を配置） */
     .app-header {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
       border-bottom: 2px solid var(--border);
-      padding: 12px 20px;
+      padding: clamp(8px, 1.1vw, 12px) clamp(12px, 2vw, 22px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
     }
 
     .header-inner {
+      position: relative;
       max-width: 1440px;
       margin: 0 auto;
+      min-height: 44px;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      padding-right: clamp(235px, 38vw, 500px);
+      gap: clamp(8px, 1.2vw, 14px);
     }
 
     .title-group {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: clamp(6px, 0.8vw, 10px);
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .badge-subject {
       background: #e0f2fe;
       color: #0369a1;
       border: 1.5px solid #bae6fd;
-      font-size: 13px;
+      font-size: clamp(10.5px, 1vw, 13px);
       font-weight: 800;
       padding: 3px 10px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .app-title {
       margin: 0;
-      font-size: 21px;
+      font-size: clamp(14.5px, 1.7vw, 21px);
       font-weight: 800;
       letter-spacing: 0.01em;
       color: var(--text-main);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
     }
 
-    /* 式表記切替スイッチ */
+    /* 式表記切替スイッチ（画角や比率が変わっても画面内に収まるよう調整） */
     .formula-switch-wrap {
+      position: fixed;
+      top: clamp(6px, 1vh, 11px);
+      right: clamp(8px, 1.5vw, 20px);
+      z-index: 40;
+      width: fit-content;
+      max-width: calc(100vw - 16px);
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: 10px;
-      background: var(--bg-subtle);
-      border: 1.5px solid var(--border);
+      justify-content: flex-end;
+      gap: clamp(4px, 0.65vw, 10px);
+      background: rgba(247, 251, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border-strong);
       border-radius: 12px;
-      padding: 6px 10px;
+      padding: clamp(4px, 0.5vw, 6px) clamp(6px, 0.9vw, 10px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12);
     }
 
     .formula-main-display {
-      font-size: 20px;
+      font-size: clamp(12px, 1.45vw, 19px);
       font-weight: 900;
-      padding: 0 6px;
+      padding: 0 clamp(2px, 0.4vw, 6px);
       color: #1e40af;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .seg-group {
       display: inline-flex;
+      flex-wrap: nowrap;
       background: #e0f2fe;
-      padding: 3px;
+      padding: 2px;
       border-radius: 9px;
-      gap: 3px;
+      gap: 2px;
+      min-width: 0;
+      flex-shrink: 1;
     }
 
     .seg-btn {
@@ -137,12 +156,13 @@
       background: transparent;
       color: var(--text-sub);
       font-family: inherit;
-      font-size: 13px;
+      font-size: clamp(9.5px, 1vw, 12.5px);
       font-weight: 700;
-      padding: 6px 12px;
+      padding: clamp(3px, 0.45vw, 6px) clamp(5px, 0.8vw, 10px);
       border-radius: 7px;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
 
     .seg-btn.active {
@@ -151,15 +171,15 @@
       box-shadow: 0 1px 4px rgba(37, 99, 235, 0.14);
     }
 
-    /* メイン2カラムレイアウト（左：ピストン表示 / 右：コントロール＆計算欄） */
+    /* メインレイアウト */
     .main-grid {
       max-width: 1440px;
       width: 100%;
       margin: 0 auto;
-      padding: 16px 20px 24px;
+      padding: clamp(12px, 1.5vw, 18px) clamp(12px, 1.8vw, 20px) 24px;
       display: grid;
-      grid-template-columns: minmax(0, 1.32fr) minmax(370px, 1fr);
-      gap: 18px;
+      grid-template-columns: minmax(0, 1.32fr) minmax(350px, 1fr);
+      gap: clamp(12px, 1.5vw, 18px);
       flex: 1;
     }
 
@@ -167,34 +187,37 @@
       background: var(--bg-card);
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: clamp(12px, 1.4vw, 16px);
       box-shadow: 0 4px 14px rgba(148, 163, 184, 0.12);
+      min-width: 0;
     }
 
     .card-title-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 10px;
     }
 
     .card-title {
       margin: 0;
-      font-size: 16px;
+      font-size: clamp(14.5px, 1.35vw, 16.5px);
       font-weight: 800;
       color: var(--text-main);
     }
 
-    /* 左カラム構成 */
+    /* 左カラム */
     .left-col {
       display: flex;
       flex-direction: column;
       gap: 14px;
+      min-width: 0;
     }
 
     .canvas-card {
-      padding: 14px;
+      padding: clamp(10px, 1.2vw, 14px);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -216,13 +239,14 @@
     }
 
     .status-pill {
-      font-size: 13px;
+      font-size: clamp(11.5px, 1.05vw, 13px);
       font-weight: 800;
-      padding: 4px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
       border: 1.5px solid var(--border);
       background: var(--bg-subtle);
       color: var(--text-main);
+      white-space: nowrap;
     }
 
     .status-pill.lock-on {
@@ -240,7 +264,7 @@
     .canvas-frame {
       position: relative;
       width: 100%;
-      height: 460px;
+      height: clamp(280px, 46vh, 470px);
       border-radius: 12px;
       overflow: hidden;
       border: 2px solid var(--border-strong);
@@ -258,8 +282,8 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
+      gap: 8px 12px;
+      font-size: clamp(11.5px, 1.05vw, 13px);
       font-weight: 600;
       color: var(--text-sub);
       padding: 2px 4px;
@@ -268,7 +292,7 @@
     .legend-items {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
       align-items: center;
     }
 
@@ -286,7 +310,7 @@
       display: inline-block;
     }
 
-    /* 状態バー（温度 T・内部エネルギー U・体積 V） */
+    /* 状態メーター（T / U / V） */
     .meters-card {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -298,6 +322,7 @@
       border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
+      min-width: 0;
     }
 
     .state-label {
@@ -307,11 +332,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
       margin-bottom: 4px;
     }
 
     .state-value-big {
-      font-size: clamp(16px, 1.8vw, 22px);
+      font-size: clamp(16px, 1.75vw, 22px);
       font-weight: 900;
       color: var(--text-main);
       line-height: 1.2;
@@ -324,13 +350,6 @@
       color: var(--text-muted);
       margin-top: 4px;
       overflow-wrap: anywhere;
-    }
-
-    .state-sub {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-top: 4px;
     }
 
     .bar-track {
@@ -367,14 +386,14 @@
       transition: width 0.08s linear;
     }
 
-    /* 右カラム構成 */
+    /* 右カラム */
     .right-col {
       display: flex;
       flex-direction: column;
       gap: 14px;
+      min-width: 0;
     }
 
-    /* リアルタイム代入式＆符号バッジ */
     .equation-box {
       background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
       border: 2px solid #bfdbfe;
@@ -391,7 +410,7 @@
     }
 
     .equation-live {
-      font-size: clamp(14px, 1.5vw, 17px);
+      font-size: clamp(14px, 1.45vw, 17px);
       font-weight: 900;
       color: var(--text-main);
       overflow-wrap: anywhere;
@@ -409,6 +428,7 @@
       border: 1.5px solid var(--border);
       background: var(--bg-subtle);
       text-align: center;
+      min-width: 0;
     }
 
     .sign-badge-name {
@@ -418,7 +438,7 @@
     }
 
     .sign-badge-num {
-      font-size: clamp(15px, 1.5vw, 18px);
+      font-size: clamp(15px, 1.45vw, 18px);
       font-weight: 900;
       margin: 2px 0;
       overflow-wrap: anywhere;
@@ -475,6 +495,7 @@
       cursor: pointer;
       font-family: inherit;
       transition: all 0.14s ease;
+      min-width: 0;
     }
 
     .preset-btn:hover {
@@ -497,7 +518,7 @@
     }
 
     .preset-name {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 900;
       color: var(--text-main);
     }
@@ -509,6 +530,7 @@
       border-radius: 6px;
       background: #e0f2fe;
       color: #0369a1;
+      white-space: nowrap;
     }
 
     .preset-desc {
@@ -549,7 +571,7 @@
       color: #854d0e;
     }
 
-    /* 基本操作ボタン（吸熱↑ / 放熱↓ / 圧縮← / 膨張→ / 停止・再開 / リセット） */
+    /* 基本操作ボタン */
     .op-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -570,6 +592,7 @@
       user-select: none;
       touch-action: manipulation;
       transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+      min-width: 0;
     }
 
     .op-btn:active {
@@ -721,17 +744,29 @@
         padding: 10px 16px;
       }
 
+      .header-inner {
+        padding-right: clamp(250px, 44vw, 430px);
+      }
+
       .app-title {
-        font-size: 18px;
+        font-size: clamp(15px, 2vw, 17.5px);
+      }
+
+      .formula-switch-wrap {
+        top: 9px;
+        right: 16px;
+        max-width: calc(100vw - 24px);
+        padding: 4px 8px;
+        gap: 6px;
       }
 
       .formula-main-display {
-        font-size: 17px;
+        font-size: clamp(12.5px, 1.8vw, 15px);
       }
 
       .seg-btn {
-        font-size: 12px;
-        padding: 5px 10px;
+        font-size: clamp(10px, 1.3vw, 11px);
+        padding: 4px 7px;
       }
 
       .main-grid {
@@ -739,33 +774,24 @@
         grid-template-rows: auto auto;
         gap: 14px;
         padding: 14px 16px 18px;
-        min-height: calc(100vh - 64px);
       }
 
       .left-col {
         grid-column: 1;
         grid-row: 1 / span 2;
         gap: 12px;
-        min-width: 0;
       }
 
       .canvas-card {
         flex: 1;
-        min-height: 0;
         padding: 12px;
         gap: 8px;
       }
 
       .canvas-frame {
         flex: 1;
-        min-height: 290px;
-        aspect-ratio: 4 / 3;
-        height: auto;
-      }
-
-      .canvas-legend {
-        font-size: 12px;
-        gap: 6px;
+        min-height: 270px;
+        height: clamp(270px, 42vh, 420px);
       }
 
       .meters-card {
@@ -775,15 +801,10 @@
 
       .state-box {
         padding: 10px 11px;
-        min-width: 0;
       }
 
       .state-value-big {
         font-size: 18px;
-      }
-
-      .state-sub {
-        font-size: 11.5px;
       }
 
       .right-col {
@@ -793,57 +814,21 @@
       #equation-card {
         grid-column: 2;
         grid-row: 1;
-        padding: 14px 16px;
         display: flex;
         flex-direction: column;
         justify-content: center;
-        min-width: 0;
-      }
-
-      #equation-card .equation-live {
-        font-size: 16px;
-      }
-
-      #equation-card .sign-badge {
-        padding: 8px 6px;
-      }
-
-      #equation-card .sign-badge-num {
-        font-size: 16px;
       }
 
       #presets-card {
         grid-column: 2;
         grid-row: 2;
-        padding: 14px 16px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        min-width: 0;
-      }
-
-      #presets-card .preset-grid {
-        gap: 8px;
-      }
-
-      #presets-card .preset-btn {
-        padding: 9px 11px;
-        min-width: 0;
-      }
-
-      #presets-card .preset-name {
-        font-size: 14px;
-      }
-
-      #presets-card .preset-desc {
-        font-size: 11.5px;
-        line-height: 1.35;
       }
 
       #ops-card {
         grid-column: 1 / -1;
-        min-width: 0;
-        padding: 14px 16px;
       }
 
       #ops-card .op-grid {
@@ -851,33 +836,55 @@
         gap: 10px;
       }
 
-      #ops-card .op-btn {
-        padding: 12px 10px;
-      }
-
-      #ops-card .sys-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-      }
-
       #explain-card {
         grid-column: 1 / -1;
-        min-width: 0;
-        padding: 14px 16px;
       }
     }
 
     /* スマホ表示（〜767px） */
     @media (max-width: 767px) {
+      .app-header {
+        padding: 8px 12px 52px;
+      }
+
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        padding-right: 0;
+        min-height: 0;
+      }
+
+      .formula-switch-wrap {
+        position: fixed;
+        top: auto;
+        bottom: 8px;
+        left: 8px;
+        right: 8px;
+        width: auto;
+        max-width: calc(100vw - 16px);
+        justify-content: space-between;
+        gap: 4px;
+        padding: 4px 6px;
+      }
+
+      .formula-main-display {
+        font-size: clamp(11px, 3vw, 13.5px);
+        padding: 0 2px;
+      }
+
+      .seg-btn {
+        font-size: clamp(9.5px, 2.4vw, 11px);
+        padding: 4px 6px;
+      }
+
       .main-grid {
         grid-template-columns: minmax(0, 1fr);
         padding: 12px;
+        gap: 12px;
       }
 
       .canvas-frame {
-        height: auto;
-        min-height: 260px;
-        aspect-ratio: 4 / 3;
+        height: clamp(220px, 36vh, 320px);
       }
 
       .meters-card {
@@ -886,25 +893,6 @@
 
       .preset-grid {
         grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    /* スマホ表示（〜767px） */
-    @media (max-width: 767px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .canvas-frame {
-        height: 360px;
-      }
-
-      .meters-card {
-        grid-template-columns: 1fr;
-      }
-
-      .preset-grid {
-        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -1005,9 +993,8 @@
       </div>
     </section>
 
-    <!-- 右側：右上1/4＝リアルタイム代入式、右下1/4＝4つの代表的な状態変化 -->
+    <!-- 右側：リアルタイム代入式＆4つの代表的な状態変化 -->
     <aside class="right-col">
-      <!-- 右上1/4：リアルタイム代入式と符号バッジ -->
       <div id="equation-card" class="card tabular-nums">
         <div class="card-title-row">
           <h2 class="card-title">熱力学第一法則 リアルタイム代入</h2>
@@ -1033,14 +1020,13 @@
           </div>
 
           <div class="sign-badge">
-            <div id="badge-w-name" class="sign-badge-name">された仕事 W累計</div>
+            <div class="sign-badge-name">された仕事 W累計</div>
             <div id="badge-w-num" class="sign-badge-num">+0.0</div>
             <span id="badge-w-tag" class="sign-badge-tag tag-zero">W = 0</span>
           </div>
         </div>
       </div>
 
-      <!-- 右下1/4：4種類の状態変化プリセット（定積・定圧・等温・断熱のみ） -->
       <div id="presets-card" class="card">
         <div class="card-title-row">
           <h2 class="card-title">4つの代表的な状態変化</h2>
@@ -1091,7 +1077,6 @@
         </div>
       </div>
 
-      <!-- 基本操作ボタン -->
       <div id="ops-card" class="card">
         <div class="card-title-row">
           <h2 class="card-title">基本操作ボタン</h2>
@@ -1130,16 +1115,13 @@
         </div>
       </div>
 
-      <!-- 解説と符号の約束 -->
       <div id="explain-card" class="card">
         <h3 id="explain-title" class="note-box-title">手動操作モード（待機中）</h3>
         <p id="explain-body" class="note-box-body">
           「吸熱↑」「放熱↓」「圧縮←」「膨張→」を押すか、上の「4つの代表的な状態変化」を選んで観察しましょう。
         </p>
 
-        <ul id="sign-rules" class="sign-guide-list">
-          <!-- JSで式表記に合わせて更新 -->
-        </ul>
+        <ul id="sign-rules" class="sign-guide-list"></ul>
       </div>
     </aside>
   </main>
@@ -1147,13 +1129,10 @@
   <script>
     /**
      * 高校物理基礎：熱力学第一法則ピストンシミュレーター
-     * 物理的整合性を担保したリアルタイム代入計算モジュール
      */
-
     const canvas = document.getElementById('piston-canvas');
     const ctx = canvas.getContext('2d');
 
-    // DOM参照
     const headerFormulaEl = document.getElementById('header-formula');
     const btnConvW = document.getElementById('btn-conv-w');
     const btnConvWOut = document.getElementById('btn-conv-w-out');
@@ -1239,7 +1218,6 @@
       }
     };
 
-    // 物理定数（ピストン位置範囲と内部エネルギー範囲）
     const MIN_POS = 0.16;
     const MAX_POS = 0.88;
     const MIN_U = 35.0;
@@ -1248,7 +1226,6 @@
     const WORK_GAIN = 95.0;
     const HEAT_RATE = 36.0;
 
-    // シミュレーション状態
     const state = {
       convention: 'w_in',
       running: true,
@@ -1268,6 +1245,8 @@
       qRate: 0.0,
       wInRate: 0.0,
       duRate: 0.0,
+
+      // 一度でも吸熱・放熱が起こったら終了後も表示を保持するフラグ
       hasAbsorbedHeat: false,
       hasReleasedHeat: false,
 
@@ -1369,7 +1348,6 @@
           equationCaption.textContent = 'ΔU = Q + W のトータル変化量 [J]（W > 0：された仕事／W < 0：した仕事）';
         }
         if (badgeWName) badgeWName.textContent = 'された仕事 W累計';
-
         if (signRulesEl) {
           signRulesEl.innerHTML = `
             <li><strong style="color:#dc2626;">Q > 0</strong>：吸熱（加熱） / <strong style="color:#0284c7;">Q < 0</strong>：放熱（冷却）</li>
@@ -1387,14 +1365,13 @@
           equationCaption.textContent = 'ΔU = Q − W′ のトータル変化量 [J]（W′ > 0：した仕事／W′ < 0：された仕事）';
         }
         if (badgeWName) badgeWName.textContent = 'した仕事 W′累計';
-
         if (signRulesEl) {
           signRulesEl.innerHTML = `
             <li><strong style="color:#dc2626;">Q > 0</strong>：吸熱（加熱） / <strong style="color:#0284c7;">Q < 0</strong>：放熱（冷却）</li>
             <li><strong style="color:#d97706;">W′ > 0</strong>：気体が<strong>した</strong>仕事（膨張・体積増）</li>
             <li><strong style="color:#059669;">W′ < 0</strong>：気体が<strong>された</strong>仕事（圧縮・体積減）</li>
             <li><strong style="color:#7c3aed;">ΔU = Q − W′</strong>：正なら温度上昇、負なら温度低下</li>
-        `;
+          `;
         }
       }
       refreshNumbersUI();
@@ -1420,7 +1397,6 @@
           btnToggleDir.textContent =
             state.direction === 'expand' ? '現在：膨張→（切替：圧縮←）' : '現在：圧縮←（切替：膨張→）';
         }
-
         if (explainTitle) explainTitle.textContent = p.title;
         if (explainBody) explainBody.textContent = p.body;
       } else {
@@ -1789,10 +1765,10 @@
     function renderCanvas() {
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const cssW = Math.max(280, rect.width || 600);
-      const cssH = Math.max(240, rect.height || 420);
-      const cw = Math.max(280, Math.floor(cssW * dpr));
-      const ch = Math.max(240, Math.floor(cssH * dpr));
+      const cssW = Math.max(260, rect.width || 600);
+      const cssH = Math.max(220, rect.height || 420);
+      const cw = Math.max(260, Math.floor(cssW * dpr));
+      const ch = Math.max(220, Math.floor(cssH * dpr));
 
       if (canvas.width !== cw || canvas.height !== ch) {
         canvas.width = cw;
@@ -1806,7 +1782,7 @@
       const scaleY = ch / (460 * s);
       const uiScale = Math.max(0.62, Math.min(1.25, Math.min(scaleX, scaleY)));
 
-      const cylW = Math.max(120 * s, Math.min(cw * 0.42, 320 * s * uiScale));
+      const cylW = Math.max(115 * s, Math.min(cw * 0.42, 320 * s * uiScale));
       const cylLeft = cw * 0.33 - cylW / 2;
       const cylRight = cylLeft + cylW;
 
@@ -1814,7 +1790,7 @@
       const heaterY = ch - heaterH - Math.max(8 * s, 14 * s * uiScale);
       const cylBottom = heaterY - 6 * s;
       const cylTop = Math.max(32 * s, 44 * s * uiScale);
-      const spanH = Math.max(60 * s, cylBottom - cylTop - 32 * s * uiScale);
+      const spanH = Math.max(56 * s, cylBottom - cylTop - 32 * s * uiScale);
 
       const pistonBottomY = cylBottom - (0.14 + state.pistonPos * 0.82) * spanH;
       const pistonH = Math.max(16 * s, 24 * s * uiScale);
