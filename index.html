@@ -179,6 +179,7 @@
       padding: clamp(12px, 1.5vw, 18px) clamp(12px, 1.8vw, 20px) 24px;
       display: grid;
       grid-template-columns: minmax(0, 1.32fr) minmax(350px, 1fr);
+      align-items: start;
       gap: clamp(12px, 1.5vw, 18px);
       flex: 1;
     }
@@ -390,55 +391,24 @@
     .right-col {
       display: flex;
       flex-direction: column;
+      align-items: stretch;
       gap: 14px;
       min-width: 0;
-    }
-
-    /* 「熱力学第一法則 リアルタイム代入」と「4つの代表的な状態変化」の枠サイズを固定 */
-    #equation-card {
-      width: 100%;
-      height: 256px;
-      min-height: 256px;
-      max-height: 256px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      flex-shrink: 0;
-      overflow: hidden;
-    }
-
-    #presets-card {
-      width: 100%;
-      height: 332px;
-      min-height: 332px;
-      max-height: 332px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      flex-shrink: 0;
-      overflow: hidden;
     }
 
     .equation-box {
       background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
       border: 2px solid #bfdbfe;
       border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-      min-height: 66px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+      padding: 12px 14px;
+      margin-bottom: 12px;
     }
 
     .equation-caption {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
       color: #0369a1;
       margin-bottom: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .equation-live {
@@ -450,31 +420,23 @@
 
     .sign-badges-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
     }
 
     .sign-badge {
       border-radius: 11px;
-      padding: 9px 8px;
+      padding: 10px 8px;
       border: 1.5px solid var(--border);
       background: var(--bg-subtle);
       text-align: center;
       min-width: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
     }
 
     .sign-badge-name {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
       color: var(--text-sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
     }
 
     .sign-badge-num {
@@ -486,16 +448,12 @@
 
     .sign-badge-tag {
       display: inline-block;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       padding: 1px 7px;
       border-radius: 999px;
       background: #e2e8f0;
       color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
     }
 
     .tag-pos {
@@ -524,6 +482,11 @@
     }
 
     /* 4種類の変化プリセット */
+    #presets-card {
+      align-self: start;
+      width: 100%;
+    }
+
     .preset-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -535,16 +498,11 @@
       background: var(--bg-subtle);
       border: 2px solid var(--border);
       border-radius: 12px;
-      padding: 9px 11px;
+      padding: 10px 12px;
       cursor: pointer;
       font-family: inherit;
       transition: all 0.14s ease;
       min-width: 0;
-      height: 92px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      overflow: hidden;
     }
 
     .preset-btn:hover {
@@ -567,7 +525,7 @@
     }
 
     .preset-name {
-      font-size: 14px;
+      font-size: 14.5px;
       font-weight: 900;
       color: var(--text-main);
     }
@@ -583,28 +541,19 @@
     }
 
     .preset-desc {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--text-sub);
       line-height: 1.35;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      line-clamp: 2;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
     .preset-sub-row {
       margin-top: 8px;
-      height: 36px;
-      min-height: 36px;
       display: flex;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      overflow: hidden;
     }
 
     .preset-sub-row[hidden] {
@@ -864,7 +813,8 @@
 
       .main-grid {
         grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-        grid-template-rows: minmax(0, auto) minmax(0, auto);
+        grid-template-rows: auto auto;
+        align-items: start;
         gap: 12px;
         padding: 12px 14px 16px;
       }
@@ -928,13 +878,10 @@
       #equation-card {
         grid-column: 2;
         grid-row: 1;
-        width: 100%;
-        height: 236px;
-        min-height: 236px;
-        max-height: 236px;
+        align-self: stretch;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
+        justify-content: center;
       }
 
       .equation-caption {
@@ -965,17 +912,10 @@
       #presets-card {
         grid-column: 2;
         grid-row: 2;
-        width: 100%;
-        height: 312px;
-        min-height: 312px;
-        max-height: 312px;
+        align-self: start;
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
-      }
-
-      .preset-btn {
-        height: 86px;
       }
 
       .preset-name {
@@ -990,15 +930,9 @@
 
       .preset-desc {
         font-size: 11px;
-        line-height: 1.35;
       }
 
-      #presets-card .preset-sub-row {
-        height: 34px;
-        min-height: 34px;
-      }
-
-      #presets-card .preset-sub-row .status-pill {
+      #presets-card .preset-sub-row[style*="display: flex"] .status-pill {
         white-space: nowrap;
         font-size: 10.5px;
         padding: 3px 8px;
@@ -1101,24 +1035,8 @@
         grid-template-columns: minmax(0, 1fr);
       }
 
-      #equation-card {
-        height: 256px;
-        min-height: 256px;
-        max-height: 256px;
-      }
-
-      #presets-card {
-        height: 516px;
-        min-height: 516px;
-        max-height: 516px;
-      }
-
       .preset-grid {
         grid-template-columns: minmax(0, 1fr);
-      }
-
-      .preset-btn {
-        height: 84px;
       }
     }
   </style>
@@ -1293,10 +1211,10 @@
           </button>
         </div>
 
-        <div id="preset-sub-controls" class="preset-sub-row" style="visibility: hidden;">
+        <div id="preset-sub-controls" class="preset-sub-row" hidden>
           <span id="preset-sub-label" class="status-pill">過程サブ設定</span>
-          <div style="display: flex; gap: 6px; flex-wrap: nowrap; flex-shrink: 0;">
-            <button id="btn-toggle-dir" type="button" class="small-action-btn accent" style="display: none;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button id="btn-toggle-dir" type="button" class="small-action-btn accent" hidden>
               膨張→ / 圧縮← 切替
             </button>
           </div>
@@ -1472,7 +1390,6 @@
       wInRate: 0.0,
       duRate: 0.0,
 
-      // 一度でも吸熱・放熱が起こったら終了後も表示を保持するフラグ
       hasAbsorbedHeat: false,
       hasReleasedHeat: false,
 
@@ -1616,9 +1533,13 @@
       if (state.preset && PRESETS[state.preset]) {
         const p = PRESETS[state.preset];
         if (activeModePill) activeModePill.textContent = `プリセット：${p.name}`;
-        if (presetSubControls) presetSubControls.style.visibility = 'visible';
+        if (presetSubControls) {
+          presetSubControls.hidden = false;
+          presetSubControls.style.display = 'flex';
+        }
         if (presetSubLabel) presetSubLabel.textContent = p.subLabel;
         if (btnToggleDir) {
+          btnToggleDir.hidden = !p.canToggleDir;
           btnToggleDir.style.display = p.canToggleDir ? 'inline-flex' : 'none';
           btnToggleDir.textContent =
             state.direction === 'expand' ? '現在：膨張→（切替：圧縮←）' : '現在：圧縮←（切替：膨張→）';
@@ -1626,8 +1547,14 @@
         if (explainTitle) explainTitle.textContent = p.title;
         if (explainBody) explainBody.textContent = p.body;
       } else {
-        if (presetSubControls) presetSubControls.style.visibility = 'hidden';
-        if (btnToggleDir) btnToggleDir.style.display = 'none';
+        if (presetSubControls) {
+          presetSubControls.hidden = true;
+          presetSubControls.style.display = 'none';
+        }
+        if (btnToggleDir) {
+          btnToggleDir.hidden = true;
+          btnToggleDir.style.display = 'none';
+        }
 
         const ops = getActiveOps();
         const labels = [];
