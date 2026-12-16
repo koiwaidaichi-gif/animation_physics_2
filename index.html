@@ -34,6 +34,9 @@
       --energy: #8b5cf6;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
+
+      /* デスクトップ/タブレット右側パネルの固定高さ基準 */
+      --right-panel-fixed-h: 920px;
     }
 
     * {
@@ -56,7 +59,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* ヘッダー（バナー右上に公式＆仕事の視点切替枠を配置） */
+    /* ヘッダー */
     .app-header {
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(8px);
@@ -110,7 +113,7 @@
       overflow-wrap: anywhere;
     }
 
-    /* 式表記切替スイッチ（画角や比率が変わっても画面内に収まるよう調整） */
+    /* 式表記切替スイッチ */
     .formula-switch-wrap {
       position: fixed;
       top: clamp(6px, 1vh, 11px);
@@ -171,14 +174,15 @@
       box-shadow: 0 1px 4px rgba(37, 99, 235, 0.14);
     }
 
-    /* メインレイアウト */
+    /* デスクトップメインレイアウト：右側列の幅・高さを厳格固定 */
     .main-grid {
       max-width: 1440px;
       width: 100%;
       margin: 0 auto;
       padding: clamp(12px, 1.5vw, 18px) clamp(12px, 1.8vw, 20px) 24px;
       display: grid;
-      grid-template-columns: minmax(0, 1.32fr) minmax(350px, 1fr);
+      grid-template-columns: minmax(0, 1.32fr) minmax(440px, 520px);
+      align-items: start;
       gap: clamp(12px, 1.5vw, 18px);
       flex: 1;
     }
@@ -199,6 +203,7 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 10px;
+      flex-shrink: 0;
     }
 
     .card-title {
@@ -310,7 +315,7 @@
       display: inline-block;
     }
 
-    /* 状態メーター（T / U / V） */
+    /* 状態メーター */
     .meters-card {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -386,72 +391,108 @@
       transition: width 0.08s linear;
     }
 
-    /* 右カラム */
+    /* =========================================================
+       右カラム：完全固定サイズ設計（幅・高さともに不変）
+       ========================================================= */
     .right-col {
+      width: 100%;
+      height: var(--right-panel-fixed-h);
+      min-height: var(--right-panel-fixed-h);
+      max-height: var(--right-panel-fixed-h);
+      display: grid;
+      grid-template-rows: 226px 264px 236px minmax(0, 1fr);
+      gap: 12px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .right-col > .card {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      min-width: 0;
     }
 
     .equation-box {
       background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%);
       border: 2px solid #bfdbfe;
       border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
     }
 
     .equation-caption {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #0369a1;
       margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .equation-live {
-      font-size: clamp(14px, 1.45vw, 17px);
+      font-size: 16px;
       font-weight: 900;
       color: var(--text-main);
-      overflow-wrap: anywhere;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sign-badges-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
+      flex: 1;
+      min-height: 0;
     }
 
     .sign-badge {
       border-radius: 11px;
-      padding: 10px 8px;
+      padding: 8px 6px;
       border: 1.5px solid var(--border);
       background: var(--bg-subtle);
       text-align: center;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
 
     .sign-badge-name {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .sign-badge-num {
-      font-size: clamp(15px, 1.45vw, 18px);
+      font-size: 16px;
       font-weight: 900;
       margin: 2px 0;
-      overflow-wrap: anywhere;
+      white-space: nowrap;
     }
 
     .sign-badge-tag {
       display: inline-block;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
       background: #e2e8f0;
       color: var(--text-main);
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tag-pos {
@@ -483,19 +524,25 @@
     .preset-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
     }
 
     .preset-btn {
       text-align: left;
       background: var(--bg-subtle);
       border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 8px 10px;
       cursor: pointer;
       font-family: inherit;
-      transition: all 0.14s ease;
+      transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
     }
 
     .preset-btn:hover {
@@ -506,7 +553,7 @@
     .preset-btn.active {
       background: #eff6ff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.25);
     }
 
     .preset-top {
@@ -514,19 +561,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .preset-name {
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: 900;
       color: var(--text-main);
+      white-space: nowrap;
     }
 
     .preset-cond {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 6px;
       background: #e0f2fe;
       color: #0369a1;
@@ -534,36 +582,57 @@
     }
 
     .preset-desc {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-sub);
-      line-height: 1.35;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
+    /* サブコントロール行：表示/非表示に関わらず固定高さを維持 */
     .preset-sub-row {
       margin-top: 8px;
+      height: 34px;
       min-height: 34px;
+      max-height: 34px;
+      flex-shrink: 0;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      overflow: hidden;
     }
 
-    .preset-sub-row[hidden] {
-      display: none;
+    .preset-sub-row.is-hidden-slot {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #preset-sub-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 11px;
+      padding: 3px 9px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .small-action-btn {
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 8px;
       border: 1.5px solid var(--border-strong);
       background: #ffffff;
       color: var(--text-main);
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .small-action-btn:hover {
@@ -580,19 +649,21 @@
     .op-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
+      flex: 1;
+      min-height: 0;
     }
 
     .op-btn {
       font-family: inherit;
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 7px 10px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 1px;
       font-weight: 900;
       user-select: none;
       touch-action: manipulation;
@@ -605,18 +676,19 @@
     }
 
     .op-btn.is-active {
-      box-shadow: 0 0 0 3.5px rgba(59, 130, 246, 0.28);
-      transform: scale(0.98);
+      box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.45);
     }
 
     .op-main {
-      font-size: 16px;
-      line-height: 1.2;
+      font-size: 14.5px;
+      line-height: 1.15;
+      white-space: nowrap;
     }
 
     .op-sub {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
 
     .btn-heat-in {
@@ -660,20 +732,21 @@
     }
 
     .sys-row {
-      margin-top: 8px;
+      margin-top: 7px;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
     .btn-pause {
       background: #3b82f6;
       border: 2px solid #3b82f6;
       color: #ffffff;
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 7px 10px;
+      border-radius: 10px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -691,10 +764,10 @@
       background: #f1f5f9;
       border: 2px solid #cbd5e1;
       color: var(--text-main);
-      padding: 10px 12px;
-      border-radius: 11px;
+      padding: 7px 10px;
+      border-radius: 10px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -704,47 +777,63 @@
     }
 
     .op-hint {
-      margin-top: 8px;
-      font-size: 12px;
+      margin-top: 5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
 
-    /* 解説＆符号ルール */
+    /* 解説＆符号ルールカード：枠サイズ固定・内部スクロール対応 */
     .note-box-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       color: #0369a1;
-      margin: 0 0 6px;
+      margin: 0 0 4px;
+      flex-shrink: 0;
+    }
+
+    .explain-scroll-area {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 4px;
     }
 
     .note-box-body {
       margin: 0;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--text-main);
-      line-height: 1.6;
+      line-height: 1.5;
     }
 
     .sign-guide-list {
-      margin: 10px 0 0;
-      padding: 10px 12px 10px 26px;
+      margin: 8px 0 0;
+      padding: 8px 10px 8px 24px;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-sub);
     }
 
     .sign-guide-list li {
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     /* =========================================================
        タブレット表示（768px〜1180px）
        ========================================================= */
     @media (min-width: 768px) and (max-width: 1180px) {
+      :root {
+        --right-panel-fixed-h: 760px;
+      }
+
       .app-header {
         padding: 9px 14px;
       }
@@ -790,7 +879,7 @@
       }
 
       .card-title {
-        font-size: 14px;
+        font-size: 13.5px;
         white-space: nowrap;
       }
 
@@ -801,31 +890,37 @@
 
       .small-action-btn {
         font-size: 11px;
-        padding: 5px 9px;
+        padding: 4px 8px;
         white-space: nowrap;
       }
 
       .main-grid {
-        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-        grid-template-rows: minmax(0, auto) minmax(0, auto);
+        grid-template-columns: minmax(0, 1.05fr) minmax(350px, 430px);
+        align-items: start;
         gap: 12px;
         padding: 12px 14px 16px;
       }
 
+      .right-col {
+        width: 100%;
+        height: var(--right-panel-fixed-h);
+        min-height: var(--right-panel-fixed-h);
+        max-height: var(--right-panel-fixed-h);
+        grid-template-rows: 192px 232px 192px minmax(0, 1fr);
+        gap: 10px;
+        overflow: hidden;
+      }
+
       .left-col {
-        grid-column: 1;
-        grid-row: 1 / span 2;
         gap: 10px;
       }
 
       .canvas-card {
-        flex: 1;
         padding: 10px 12px;
         gap: 8px;
       }
 
       .canvas-frame {
-        flex: 0 0 auto;
         min-height: 270px;
         height: clamp(270px, 42vh, 420px);
       }
@@ -864,119 +959,81 @@
         text-overflow: ellipsis;
       }
 
-      .right-col {
-        display: contents;
-      }
-
-      #equation-card {
-        grid-column: 2;
-        grid-row: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+      .equation-box {
+        padding: 8px 10px;
+        margin-bottom: 8px;
       }
 
       .equation-caption {
-        font-size: 11px;
+        font-size: 10.5px;
       }
 
       .equation-live {
         font-size: 14px;
-        white-space: nowrap;
       }
 
       .sign-badge-name {
-        font-size: 10.5px;
-        white-space: nowrap;
+        font-size: 10px;
       }
 
       .sign-badge-num {
-        font-size: 15px;
-        white-space: nowrap;
+        font-size: 14px;
       }
 
       .sign-badge-tag {
-        font-size: 10px;
-        padding: 1px 6px;
-        white-space: nowrap;
-      }
-
-      #presets-card {
-        grid-column: 2;
-        grid-row: 2;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
+        font-size: 9.5px;
+        padding: 1px 5px;
       }
 
       .preset-name {
-        font-size: 13px;
-        white-space: nowrap;
+        font-size: 12.5px;
       }
 
       .preset-cond {
         font-size: 10px;
-        padding: 2px 6px;
+        padding: 1px 5px;
       }
 
       .preset-desc {
-        font-size: 11px;
-      }
-
-      #presets-card .preset-sub-row {
-        min-height: 34px;
-      }
-
-      #presets-card .preset-sub-row .status-pill {
-        white-space: nowrap;
         font-size: 10.5px;
-        padding: 3px 8px;
       }
 
-      #ops-card {
-        grid-column: 1 / -1;
-      }
-
-      #ops-card .op-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
+      .preset-sub-row {
+        margin-top: 6px;
+        height: 30px;
+        min-height: 30px;
+        max-height: 30px;
       }
 
       .op-main {
-        font-size: 14px;
-        white-space: nowrap;
+        font-size: 13px;
       }
 
       .op-sub {
-        font-size: 10.5px;
-        white-space: nowrap;
+        font-size: 10px;
       }
 
       .btn-pause,
       .btn-reset {
-        font-size: 12.5px;
-        padding: 8px 10px;
+        font-size: 12px;
+        padding: 6px 8px;
       }
 
       .op-hint {
-        font-size: 11px;
-      }
-
-      #explain-card {
-        grid-column: 1 / -1;
+        font-size: 10.5px;
       }
 
       .note-box-title {
-        font-size: 13.5px;
+        font-size: 13px;
       }
 
-      #explain-card .note-box-body {
-        font-size: 12px;
-        min-height: 54px;
+      .note-box-body {
+        font-size: 11.5px;
       }
 
       .sign-guide-list {
-        font-size: 11px;
+        font-size: 10.5px;
+        padding: 6px 8px 6px 20px;
       }
     }
 
@@ -1020,6 +1077,20 @@
         grid-template-columns: minmax(0, 1fr);
         padding: 12px;
         gap: 12px;
+      }
+
+      .right-col {
+        height: auto;
+        min-height: 0;
+        max-height: none;
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+      }
+
+      .right-col > .card {
+        height: auto;
+        overflow: visible;
       }
 
       .canvas-frame {
@@ -1066,8 +1137,8 @@
         <div class="canvas-top-bar">
           <div class="status-pill-group">
             <span id="active-mode-pill" class="status-pill">モード：手動操作（待機中）</span>
-            <span id="lock-pill" class="status-pill lock-on" style="display: none;">🔒 ピストン固定（定積）</span>
-            <span id="adiabatic-pill" class="status-pill adiabatic-wall" style="display: none;">🧱 断熱壁（Q = 0）</span>
+            <span id="lock-pill" class="status-pill lock-on" style="visibility: hidden;">🔒 ピストン固定（定積）</span>
+            <span id="adiabatic-pill" class="status-pill adiabatic-wall" style="visibility: hidden;">🧱 断熱壁（Q = 0）</span>
           </div>
           <span id="running-pill" class="status-pill">▶ 進行中</span>
         </div>
@@ -1132,7 +1203,7 @@
       </div>
     </section>
 
-    <!-- 右側：リアルタイム代入式＆4つの代表的な状態変化 -->
+    <!-- 右側：固定サイズパネル領域 -->
     <aside class="right-col">
       <div id="equation-card" class="card tabular-nums">
         <div class="card-title-row">
@@ -1159,7 +1230,7 @@
           </div>
 
           <div class="sign-badge">
-            <div class="sign-badge-name">された仕事 W累計</div>
+            <div id="badge-w-name" class="sign-badge-name">された仕事 W累計</div>
             <div id="badge-w-num" class="sign-badge-num">+0.0</div>
             <span id="badge-w-tag" class="sign-badge-tag tag-zero">W = 0</span>
           </div>
@@ -1206,20 +1277,18 @@
           </button>
         </div>
 
-        <div id="preset-sub-controls" class="preset-sub-row" style="display: none;">
+        <div id="preset-sub-controls" class="preset-sub-row is-hidden-slot">
           <span id="preset-sub-label" class="status-pill">過程サブ設定</span>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <button id="btn-toggle-dir" type="button" class="small-action-btn accent" style="display: none;">
-              膨張→ / 圧縮← 切替
-            </button>
-          </div>
+          <button id="btn-toggle-dir" type="button" class="small-action-btn accent" style="visibility: hidden;">
+            膨張→ / 圧縮← 切替
+          </button>
         </div>
       </div>
 
       <div id="ops-card" class="card">
         <div class="card-title-row">
           <h2 class="card-title">基本操作ボタン</h2>
-          <span style="font-size: 12px; font-weight: 700; color: var(--text-muted);">クリック切替 / 長押し</span>
+          <span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted);">クリック切替 / 長押し</span>
         </div>
 
         <div class="op-grid">
@@ -1256,11 +1325,12 @@
 
       <div id="explain-card" class="card">
         <h3 id="explain-title" class="note-box-title">手動操作モード（待機中）</h3>
-        <p id="explain-body" class="note-box-body">
-          「吸熱↑」「放熱↓」「圧縮←」「膨張→」を押すか、上の「4つの代表的な状態変化」を選んで観察しましょう。
-        </p>
-
-        <ul id="sign-rules" class="sign-guide-list"></ul>
+        <div class="explain-scroll-area">
+          <p id="explain-body" class="note-box-body">
+            「吸熱↑」「放熱↓」「圧縮←」「膨張→」を押すか、上の「4つの代表的な状態変化」を選んで観察しましょう。
+          </p>
+          <ul id="sign-rules" class="sign-guide-list"></ul>
+        </div>
       </div>
     </aside>
   </main>
@@ -1385,7 +1455,6 @@
       wInRate: 0.0,
       duRate: 0.0,
 
-      // 一度でも吸熱・放熱が起こったら終了後も表示を保持するフラグ
       hasAbsorbedHeat: false,
       hasReleasedHeat: false,
 
@@ -1529,18 +1598,18 @@
       if (state.preset && PRESETS[state.preset]) {
         const p = PRESETS[state.preset];
         if (activeModePill) activeModePill.textContent = `プリセット：${p.name}`;
-        if (presetSubControls) presetSubControls.style.display = 'flex';
+        if (presetSubControls) presetSubControls.classList.remove('is-hidden-slot');
         if (presetSubLabel) presetSubLabel.textContent = p.subLabel;
         if (btnToggleDir) {
-          btnToggleDir.style.display = p.canToggleDir ? 'inline-flex' : 'none';
+          btnToggleDir.style.visibility = p.canToggleDir ? 'visible' : 'hidden';
           btnToggleDir.textContent =
             state.direction === 'expand' ? '現在：膨張→（切替：圧縮←）' : '現在：圧縮←（切替：膨張→）';
         }
         if (explainTitle) explainTitle.textContent = p.title;
         if (explainBody) explainBody.textContent = p.body;
       } else {
-        if (presetSubControls) presetSubControls.style.display = 'none';
-        if (btnToggleDir) btnToggleDir.style.display = 'none';
+        if (presetSubControls) presetSubControls.classList.add('is-hidden-slot');
+        if (btnToggleDir) btnToggleDir.style.visibility = 'hidden';
 
         const ops = getActiveOps();
         const labels = [];
