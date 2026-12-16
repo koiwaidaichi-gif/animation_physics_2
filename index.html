@@ -508,16 +508,30 @@
       color: #b45309;
     }
 
-    /* 4種類の変化プリセット */
+    /* 4種類の変化プリセット（サイズ固定で表示崩れ防止） */
     #presets-card {
-      align-self: start;
       width: 100%;
+      height: 312px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+
+    #presets-card .card-title-row {
+      flex-wrap: nowrap;
+      margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
     .preset-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
       gap: 8px;
+      flex: 1 1 auto;
+      min-height: 0;
     }
 
     .preset-btn {
@@ -525,11 +539,17 @@
       background: var(--bg-subtle);
       border: 2px solid var(--border);
       border-radius: 12px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       cursor: pointer;
       font-family: inherit;
-      transition: all 0.14s ease;
+      transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
       min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 3px;
+      overflow: hidden;
     }
 
     .preset-btn:hover {
@@ -540,63 +560,86 @@
     .preset-btn.active {
       background: #eff6ff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18);
     }
 
     .preset-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 3px;
+      gap: 4px;
+      min-width: 0;
+      flex-shrink: 0;
     }
 
     .preset-name {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 900;
       color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .preset-cond {
       font-size: 11px;
       font-weight: 800;
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 6px;
       background: #e0f2fe;
       color: #0369a1;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .preset-desc {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--text-sub);
-      line-height: 1.35;
+      line-height: 1.3;
+      max-height: 2.6em;
+      overflow: hidden;
+      overflow-wrap: anywhere;
     }
 
     .preset-sub-row {
       margin-top: 8px;
+      height: 30px;
+      flex-shrink: 0;
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      overflow: hidden;
     }
 
     .preset-sub-row[hidden] {
-      display: none;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #preset-sub-label {
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      padding: 3px 9px;
+      font-size: 11px;
     }
 
     .small-action-btn {
       font-family: inherit;
       font-size: 12px;
       font-weight: 800;
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 8px;
       border: 1.5px solid var(--border-strong);
       background: #ffffff;
       color: var(--text-main);
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .small-action-btn:hover {
@@ -607,6 +650,8 @@
       background: #fef9c3;
       border-color: #fde047;
       color: #854d0e;
+      padding: 4px 9px;
+      font-size: 11px;
     }
 
     /* 基本操作ボタン */
@@ -935,48 +980,61 @@
         white-space: nowrap;
       }
 
+      /* タブレット表示：4つの代表的な状態変化の枠を固定サイズで崩れなく維持 */
       #presets-card {
         grid-column: 2;
         grid-row: 2;
         align-self: start;
+        width: 100%;
+        height: 304px;
         display: flex;
         flex-direction: column;
         justify-content: flex-start;
+        overflow: hidden;
       }
 
       .preset-grid {
         gap: 7px;
+        flex: 1 1 auto;
+        min-height: 0;
       }
 
       .preset-btn {
-        padding: 9px 10px;
+        padding: 7px 9px;
       }
 
       .preset-name {
-        font-size: 13.5px;
+        font-size: 13px;
         white-space: nowrap;
       }
 
       .preset-cond {
-        font-size: 10.5px;
-        padding: 2px 6px;
+        font-size: 10px;
+        padding: 1px 6px;
       }
 
       .preset-desc {
-        font-size: 11.5px;
-        line-height: 1.35;
+        font-size: 11px;
+        line-height: 1.28;
+        max-height: 2.56em;
       }
 
       .preset-sub-row {
-        margin-top: 8px;
+        margin-top: 7px;
+        height: 28px;
         gap: 6px;
       }
 
-      #presets-card .preset-sub-row[style*="display: flex"] .status-pill {
-        white-space: normal;
-        line-height: 1.3;
-        font-size: 11px;
-        padding: 4px 9px;
+      #preset-sub-label {
+        white-space: nowrap;
+        line-height: 1.25;
+        font-size: 10.5px;
+        padding: 3px 8px;
+      }
+
+      .small-action-btn.accent {
+        font-size: 10.5px;
+        padding: 4px 8px;
       }
 
       .meters-card {
@@ -1110,15 +1168,30 @@
         height: 244px;
       }
 
+      #presets-card {
+        height: auto;
+        overflow: visible;
+      }
+
+      .preset-grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+      }
+
+      .preset-sub-row {
+        height: auto;
+        flex-wrap: wrap;
+      }
+
+      #preset-sub-label {
+        white-space: normal;
+      }
+
       .canvas-frame {
         height: clamp(220px, 36vh, 320px);
       }
 
       .meters-card {
-        grid-template-columns: minmax(0, 1fr);
-      }
-
-      .preset-grid {
         grid-template-columns: minmax(0, 1fr);
       }
     }
@@ -1296,11 +1369,9 @@
 
         <div id="preset-sub-controls" class="preset-sub-row" hidden>
           <span id="preset-sub-label" class="status-pill">過程サブ設定</span>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <button id="btn-toggle-dir" type="button" class="small-action-btn accent" hidden>
-              膨張→ / 圧縮← 切替
-            </button>
-          </div>
+          <button id="btn-toggle-dir" type="button" class="small-action-btn accent" hidden>
+            膨張→ / 圧縮← 切替
+          </button>
         </div>
       </div>
 
@@ -1618,12 +1689,13 @@
         if (activeModePill) activeModePill.textContent = `プリセット：${p.name}`;
         if (presetSubControls) {
           presetSubControls.hidden = false;
-          presetSubControls.style.display = 'flex';
         }
-        if (presetSubLabel) presetSubLabel.textContent = p.subLabel;
+        if (presetSubLabel) {
+          presetSubLabel.textContent = p.subLabel;
+          presetSubLabel.title = p.subLabel;
+        }
         if (btnToggleDir) {
           btnToggleDir.hidden = !p.canToggleDir;
-          btnToggleDir.style.display = p.canToggleDir ? 'inline-flex' : 'none';
           btnToggleDir.textContent =
             state.direction === 'expand' ? '現在：膨張→（切替：圧縮←）' : '現在：圧縮←（切替：膨張→）';
         }
@@ -1632,11 +1704,9 @@
       } else {
         if (presetSubControls) {
           presetSubControls.hidden = true;
-          presetSubControls.style.display = 'none';
         }
         if (btnToggleDir) {
           btnToggleDir.hidden = true;
-          btnToggleDir.style.display = 'none';
         }
 
         const ops = getActiveOps();
