@@ -783,7 +783,7 @@
       }
 
       .header-inner {
-        padding-right: clamp(210px, 39vw, 350px);
+        padding-right: clamp(220px, 38vw, 370px);
         gap: 8px;
       }
 
@@ -793,12 +793,12 @@
       }
 
       .badge-subject {
-        font-size: 10px;
-        padding: 2px 7px;
+        font-size: 10.5px;
+        padding: 2px 8px;
       }
 
       .app-title {
-        font-size: clamp(12.5px, 1.5vw, 15px);
+        font-size: clamp(13px, 1.55vw, 15.5px);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -809,41 +809,50 @@
         top: 8px;
         right: 14px;
         max-width: calc(100vw - 20px);
-        padding: 4px 7px;
-        gap: 5px;
+        padding: 4px 8px;
+        gap: 6px;
       }
 
       .formula-main-display {
-        font-size: clamp(11.5px, 1.45vw, 14px);
+        font-size: clamp(12px, 1.45vw, 14.5px);
       }
 
       .seg-btn {
-        font-size: clamp(9px, 1.05vw, 10.5px);
-        padding: 3px 6px;
+        font-size: clamp(9.5px, 1.05vw, 11px);
+        padding: 4px 7px;
+      }
+
+      .card {
+        padding: 12px 14px;
+      }
+
+      .card-title-row {
+        margin-bottom: 8px;
+        gap: 6px;
       }
 
       .card-title {
-        font-size: 14px;
+        font-size: 14.5px;
         white-space: nowrap;
       }
 
       .status-pill {
-        font-size: 11px;
+        font-size: 11.5px;
         padding: 3px 9px;
       }
 
       .small-action-btn {
-        font-size: 11px;
-        padding: 5px 9px;
+        font-size: 11.5px;
+        padding: 5px 10px;
         white-space: nowrap;
       }
 
       .main-grid {
-        grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+        grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
         grid-template-rows: auto auto;
         align-items: start;
         gap: 12px;
-        padding: 12px 14px 16px;
+        padding: 12px 14px 18px;
       }
 
       .left-col {
@@ -860,12 +869,12 @@
 
       .canvas-frame {
         flex: 0 0 auto;
-        min-height: 270px;
-        height: clamp(270px, 42vh, 420px);
+        min-height: 275px;
+        height: clamp(275px, 42vh, 420px);
       }
 
       .canvas-legend {
-        font-size: 11px;
+        font-size: 11.5px;
         gap: 6px 10px;
       }
 
@@ -879,20 +888,20 @@
       }
 
       .state-box {
-        padding: 9px 10px;
+        padding: 10px 10px;
       }
 
       .state-label {
-        font-size: 10.5px;
+        font-size: 11px;
       }
 
       .state-value-big {
-        font-size: 16px;
+        font-size: 16.5px;
         white-space: nowrap;
       }
 
       .state-sub {
-        font-size: 10.5px;
+        font-size: 11px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -907,8 +916,14 @@
         grid-row: 1;
         align-self: start;
         width: 100%;
-        height: 224px;
+        height: 232px;
         justify-content: space-between;
+      }
+
+      .equation-box {
+        padding: 9px 12px;
+        margin-bottom: 8px;
+        min-height: 60px;
       }
 
       .equation-caption {
@@ -916,22 +931,30 @@
       }
 
       .equation-live {
-        font-size: 14px;
+        font-size: 14.5px;
         white-space: nowrap;
       }
 
+      .sign-badges-grid {
+        gap: 6px;
+      }
+
+      .sign-badge {
+        padding: 7px 5px;
+      }
+
       .sign-badge-name {
-        font-size: 10.5px;
+        font-size: 11px;
         white-space: nowrap;
       }
 
       .sign-badge-num {
-        font-size: 15px;
+        font-size: 15.5px;
         white-space: nowrap;
       }
 
       .sign-badge-tag {
-        font-size: 10px;
+        font-size: 10.5px;
         padding: 1px 6px;
         white-space: nowrap;
       }
@@ -945,24 +968,39 @@
         justify-content: flex-start;
       }
 
+      .preset-grid {
+        gap: 7px;
+      }
+
+      .preset-btn {
+        padding: 9px 10px;
+      }
+
       .preset-name {
-        font-size: 13px;
+        font-size: 13.5px;
         white-space: nowrap;
       }
 
       .preset-cond {
-        font-size: 10px;
+        font-size: 10.5px;
         padding: 2px 6px;
       }
 
       .preset-desc {
-        font-size: 11px;
+        font-size: 11.5px;
+        line-height: 1.35;
+      }
+
+      .preset-sub-row {
+        margin-top: 8px;
+        gap: 6px;
       }
 
       #presets-card .preset-sub-row[style*="display: flex"] .status-pill {
-        white-space: nowrap;
-        font-size: 10.5px;
-        padding: 3px 8px;
+        white-space: normal;
+        line-height: 1.3;
+        font-size: 11px;
+        padding: 4px 9px;
       }
 
       #ops-card {
@@ -974,24 +1012,29 @@
         gap: 8px;
       }
 
+      .op-btn {
+        padding: 10px 8px;
+        min-height: 54px;
+      }
+
       .op-main {
-        font-size: 14px;
+        font-size: 14.5px;
         white-space: nowrap;
       }
 
       .op-sub {
-        font-size: 10.5px;
+        font-size: 11px;
         white-space: nowrap;
       }
 
       .btn-pause,
       .btn-reset {
-        font-size: 12.5px;
-        padding: 8px 10px;
+        font-size: 13px;
+        padding: 9px 10px;
       }
 
       .op-hint {
-        font-size: 11px;
+        font-size: 11.5px;
       }
 
       #explain-card {
@@ -999,16 +1042,20 @@
       }
 
       .note-box-title {
-        font-size: 13.5px;
+        font-size: 14px;
       }
 
       #explain-card .note-box-body {
-        font-size: 12px;
-        min-height: 54px;
+        font-size: 12.5px;
+        line-height: 1.55;
       }
 
       .sign-guide-list {
-        font-size: 11px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px 14px;
+        font-size: 11.5px;
+        padding: 9px 12px 9px 24px;
       }
     }
 
@@ -1195,7 +1242,7 @@
           </div>
 
           <div class="sign-badge">
-            <div id="badge-w-name" class="sign-badge-name">された仕事 W累計</div>
+            <div class="sign-badge-name">された仕事 W累計</div>
             <div id="badge-w-num" class="sign-badge-num">+0.0</div>
             <span id="badge-w-tag" class="sign-badge-tag tag-zero">W = 0</span>
           </div>
