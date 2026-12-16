@@ -849,28 +849,29 @@
 
       .main-grid {
         grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-        grid-template-rows: auto auto;
+        grid-template-rows: auto auto auto auto auto;
         align-items: start;
         gap: 12px;
         padding: 12px 14px 18px;
       }
 
       .left-col {
-        grid-column: 1;
-        grid-row: 1 / span 2;
-        gap: 10px;
+        display: contents;
       }
 
       .canvas-card {
-        flex: 1;
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        align-self: stretch;
+        height: 100%;
         padding: 10px 12px;
         gap: 8px;
       }
 
       .canvas-frame {
-        flex: 0 0 auto;
-        min-height: 275px;
-        height: clamp(275px, 42vh, 420px);
+        flex: 1 1 auto;
+        min-height: 240px;
+        height: auto;
       }
 
       .canvas-legend {
@@ -880,31 +881,6 @@
 
       .legend-items {
         gap: 8px;
-      }
-
-      .meters-card {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .state-box {
-        padding: 10px 10px;
-      }
-
-      .state-label {
-        font-size: 11px;
-      }
-
-      .state-value-big {
-        font-size: 16.5px;
-        white-space: nowrap;
-      }
-
-      .state-sub {
-        font-size: 11px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .right-col {
@@ -1003,8 +979,36 @@
         padding: 4px 9px;
       }
 
+      .meters-card {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .state-box {
+        padding: 10px 12px;
+      }
+
+      .state-label {
+        font-size: 11px;
+      }
+
+      .state-value-big {
+        font-size: 17px;
+        white-space: nowrap;
+      }
+
+      .state-sub {
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
       #ops-card {
         grid-column: 1 / -1;
+        grid-row: 4;
       }
 
       #ops-card .op-grid {
@@ -1039,6 +1043,7 @@
 
       #explain-card {
         grid-column: 1 / -1;
+        grid-row: 5;
       }
 
       .note-box-title {
